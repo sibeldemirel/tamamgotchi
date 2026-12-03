@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TamamGotchi</title>
+<meta name="theme-color" content="#1b1730">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TamamGotchi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Tiny5&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy et ludique, un jeu de poche qu'on ouvre chaque soir
+   IDEA: la chambre de Napoléon la nuit, comme un petit jeu vidéo indé
+   PICTURE: la chambre pixel (fenêtre sur Istanbul, étagère, plante, coussin) avec Napoléon au centre
+   COLOUR and TYPE: violet nuit, rose bonbon, menthe ; Tiny5 pour l'interface, Pixelify Sans pour le texte
+   LAYOUT: chambre, jauges et actions à gauche ; compteur, bouton principal, leçons et quiz à droite ; une colonne sur mobile */
+:root{color-scheme:dark;--bg:#1b1730;--panel:#231d3f;--panel2:#2c2552;--line:#3b3270;--ink:#f1ecff;--mute:#b6ace4;--dim:#7d72b0;--pink:#ff6fae;--pink2:#ffc2dc;--mint:#5fdcb4;--mint2:#1f3b37;--red:#ff5d6c;--red2:#3d1f33;--gold:#ffd166;--edge:#100d20;--px:Tiny5,"Pixelify Sans",monospace;--rd:"Pixelify Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 var(--rd);overflow-x:clip}
+.app{max-width:1120px;margin:auto;padding:28px max(4vw,16px) 48px}
+#tab-jouer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.col{display:grid;gap:18px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hd h1{font:700 clamp(36px,6vw,48px)/1 var(--rd);margin:0}
+#sub{margin:10px 0 0;color:var(--mute);font:18px/1.35 var(--px)}
+#hearts{display:flex;gap:6px;flex:none;padding-top:8px}#hearts span{color:#5a4f8f;display:block}#hearts span.on{color:var(--pink)}#hearts svg{width:28px;height:24px;display:block}
+.panel{background:var(--panel);border:4px solid var(--edge);box-shadow:inset 0 0 0 3px var(--panel2);padding:16px}
+#pet{display:block;border:4px solid var(--edge);outline:2px solid var(--line);cursor:pointer;aspect-ratio:4/3;background:#3a2f6b}
+#pet svg{display:block;width:100%;height:100%}
+#pet:focus-visible{outline:3px solid var(--mint)}
+.say{margin:12px 0 0;background:var(--edge);border:3px solid var(--line);padding:10px 14px;min-height:4.3em;font:600 19px/1.25 var(--rd)}
+.say b{color:var(--pink2)}.say small{display:block;font:400 16px/1.3 var(--rd);color:var(--mute);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 14px;text-align:center}
+.st svg{width:30px;height:30px;display:block;margin:0 auto 6px}
+.st span{display:block;font:18px var(--px);color:var(--mute)}.st.low span{color:var(--red)}
+.seg{display:flex;gap:4px;justify-content:center;margin-top:6px}.seg i{width:10px;height:10px;background:var(--line)}.seg i.on{background:var(--pink)}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.act{background:var(--panel2);border:3px solid var(--line);color:var(--mute);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:18px var(--px);cursor:pointer;padding:6px}
+.act svg{width:32px;height:32px}.act:hover:not(:disabled),.act.hot{border-color:var(--ink);color:var(--ink)}
+.act:active:not(:disabled){transform:translateY(2px)}.act:disabled{opacity:.45;cursor:default}
+.big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#bigN{font:clamp(64px,11vw,104px)/.85 var(--px);letter-spacing:2px;white-space:nowrap}
+#bigL{color:var(--mute);font:20px/1.2 var(--px);text-align:right}
+#bars{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:16px 0 4px}#bars i{height:12px;background:var(--line)}#bars i.on{background:var(--mint)}
+#barsL{color:var(--dim);font:16px var(--px);margin:0 0 16px}
+.cta{display:grid;gap:2px;text-align:left;width:100%;min-height:64px;padding:12px 52px 12px 18px;border:3px solid var(--edge);background:var(--mint);color:#0f2a24;cursor:pointer;box-shadow:5px 5px 0 var(--edge);font:22px/1.2 var(--px);position:relative}
+.cta small{font:600 16px/1.3 var(--rd);color:#1f4d42}
+.cta::after{content:"";position:absolute;right:18px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:10px solid #0f2a24;border-right:0}
+.cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--edge)}
+.lab{color:var(--mute);font:18px var(--px);margin:22px 0 10px}
+#chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel2);border:3px solid var(--line);color:var(--ink);font:18px var(--px);min-height:48px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
+.chip.on{background:var(--mint);color:#0f2a24;border-color:var(--edge)}.chip.lock{color:var(--dim);border-style:dashed;cursor:default}
+.card{background:var(--panel);border:4px solid var(--edge);box-shadow:inset 0 0 0 3px var(--panel2);padding:18px}
+h2{font:24px/1.2 var(--px);margin:0 0 12px}
+.tag{display:inline-block;background:var(--panel2);border:3px solid var(--line);padding:2px 10px;font:17px var(--px);color:var(--mute)}
+.ask{color:var(--mute);margin:14px 0 2px}
+.big2,.zone-big{font:700 clamp(24px,5vw,30px)/1.2 var(--rd)}
+.qbig{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px;font:700 clamp(26px,5vw,32px)/1.2 var(--rd)}
+.mean{font-weight:700;font-size:22px;margin:4px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:440px){.opts{grid-template-columns:minmax(0,1fr)}}
+.optrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.opt{min-height:54px;padding:8px 14px;border:3px solid var(--line);background:var(--panel2);color:var(--ink);font:600 18px var(--rd);text-align:left;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--mute)}.opt:active:not(:disabled){transform:translateY(2px)}
+.opt.right{border-color:var(--mint);background:var(--mint2)}.opt.wrong{border-color:var(--red);background:var(--red2)}
+.opt:disabled{cursor:default;color:var(--ink)}.opt:disabled:not(.right):not(.wrong){opacity:.45}
+.fb{margin-top:16px;padding:14px;border:3px solid var(--mint);background:var(--mint2)}.fb.no{border-color:var(--red);background:var(--red2)}
+.fb p{margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ins{font-size:20px}.ins b{color:var(--pink2)}
+.pron{color:var(--mute);margin:0}.up{font-weight:700;margin-top:8px!important;color:var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:48px;padding:0 18px;border:3px solid var(--edge);background:var(--pink);color:#2a0c1c;font:20px var(--px);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:4px 4px 0 var(--edge)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+.btn.tq{background:var(--mint);color:#0f2a24}.btn.ghost{background:var(--panel2);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg,.ear svg{width:20px;height:20px}
+.ear{width:44px;height:44px;border:3px solid var(--line);background:var(--panel2);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ear:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.tip{margin:10px 0 14px;padding:12px 14px;border:3px solid var(--line);background:var(--edge)}.tip b{display:block;font:16px var(--px);color:var(--gold);margin-bottom:4px}
+.lw{list-style:none;margin:12px 0 0;padding:0}
+.lw li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:2px dashed var(--line)}
+.lw small,.w small{display:block;color:var(--mute);font-size:15px}
+h2.lt{margin:12px 0 0}
+.todo{display:grid;gap:10px;margin:4px 0 8px}
+.todo div{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:3px solid var(--line);background:var(--panel2);padding:10px 12px}
+.todo div.hot{border-color:var(--mint)}.todo p{margin:0}
+.wks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wks .btn{min-height:44px;padding:0 12px;font-size:17px}
+details.more{margin-top:12px}details.more summary{cursor:pointer;font:18px var(--px);min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.how{margin:6px 0 0;padding-left:1.1em;list-style:square}.how li{margin:4px 0}
+.steps{margin:4px 0 0;padding-left:1.4em}.steps li{margin:6px 0}
+.note{color:var(--mute);font-size:16px;margin:12px 0 0}
+.kbd{color:var(--dim);font-size:15px;margin:12px 0 0}
+.gift{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:14px;align-items:center;margin-top:12px;padding:10px;border:3px solid var(--gold);background:var(--edge)}
+.gift p{margin:0 0 4px}.gift .bn{font:20px/1.3 var(--px);color:var(--gold)}
+@media(max-width:440px){.gift{grid-template-columns:minmax(0,1fr)}}
+canvas.px{display:block;width:100%;height:auto;image-rendering:pixelated}
+.lvl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lvl b{font:36px/1.1 var(--px)}.lvl span{color:var(--mute)}
+.bar{height:16px;border:3px solid var(--edge);background:var(--line);margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--mint)}
+.xpt{color:var(--mute);font-size:16px;margin:0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.figs div{border:3px solid var(--line);background:var(--panel2);padding:10px}.figs strong{display:block;font:30px/1.1 var(--px)}.figs span{font-size:15px;color:var(--mute)}
+.vitl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.vitl li{width:64px;border:3px solid var(--line);background:var(--edge)}
+.fld{display:grid;gap:6px;font-weight:600}
+input{font:18px var(--rd);min-height:48px;padding:0 12px;border:3px solid var(--line);background:var(--edge);color:var(--ink);width:100%;border-radius:0}
+#find{margin:0 0 8px}
+details.les{border-bottom:2px dashed var(--line)}
+details.les summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:19px var(--px);padding:6px 0}
+details.les summary span{font:15px var(--rd);color:var(--mute);white-space:nowrap}
+.les ul{list-style:none;margin:0 0 10px;padding:0}
+.les li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.les.locked summary{color:var(--dim);cursor:default}
+.dots{display:flex;gap:3px}.dots i{width:9px;height:9px;background:var(--line)}.dots i.on{background:var(--pink)}
+#tab-progres{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:28px}
+#tab-carnet{margin-top:28px}
+.bob{animation:bob 1.2s steps(1) infinite}@keyframes bob{50%{transform:translateY(-1px)}}
+.wob{animation:wob .5s steps(2) 2}@keyframes wob{25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
+.zz{animation:zz 1.6s steps(1) infinite}@keyframes zz{50%{opacity:0}}
+.blink{opacity:0;animation:blink 4.5s steps(1) infinite}@keyframes blink{0%,93%{opacity:0}94%,97%{opacity:1}98%,100%{opacity:0}}
+.head-fly{transform-box:fill-box;transform-origin:center;animation:fly 2.8s steps(28) forwards}
+@keyframes fly{0%{transform:none}10%{transform:translateY(-4px) rotate(-40deg)}40%{transform:translateY(-44px) rotate(-430deg)}62%{transform:translateY(-44px) rotate(-430deg)}90%{transform:translateY(-1px) rotate(-715deg)}100%{transform:none}}
+.body-sh{animation:shk 2.8s steps(1)}@keyframes shk{40%,50%,60%{transform:translateX(-1px)}45%,55%,65%{transform:translateX(1px)}70%{transform:none}}
+.arm.writing{animation:scrib .35s steps(1) infinite}@keyframes scrib{50%{transform:translate(1px,-1px)}}
+.slash{opacity:0;animation:fade .5s steps(3) forwards}@keyframes fade{30%,60%{opacity:1}100%{opacity:0}}
+.pop{opacity:0;animation:pop 2.8s steps(1) forwards}@keyframes pop{8%,38%{opacity:1}40%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bob,.wob,.zz,.blink,.slash,.pop,.body-sh,.arm.writing{animation:none}.head-fly{animation:none;transform:translateY(-8px) rotate(-25deg)}}
+.bakgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bakbtn{display:grid;gap:6px;padding:8px;background:var(--panel2);border:3px solid var(--line);color:var(--ink);font:16px/1.2 var(--px);text-align:left;cursor:pointer}
+.bakbtn:hover{border-color:var(--gold)}.bakbtn:active{transform:translateY(2px)}
+.warn{color:var(--red);font-weight:700;margin:8px 0 0}
+.ready{margin-top:16px;padding:12px;border:3px dashed var(--mint)}.ready p{margin:0 0 8px}
+.vitl li.eaten{opacity:.35}
+.stink{animation:stk 1.4s steps(2) infinite}@keyframes stk{50%{transform:translateY(-2px);opacity:.6}}
+.fly{animation:fl 1.2s steps(4) infinite}.f2{animation-duration:1.5s}@keyframes fl{25%{transform:translate(2px,-1px)}50%{transform:translate(4px,1px)}75%{transform:translate(1px,2px)}}
+.bub{opacity:0;animation:bub 1.6s steps(8) 2 both}@keyframes bub{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.stink,.fly,.bub{animation:none}.bub{opacity:1}}
+.chip.lock{cursor:pointer}.chip.lock:hover{color:var(--ink);border-color:var(--mint)}
+.hr{display:grid;justify-items:end;gap:10px;flex:none}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--panel2);border:3px solid var(--line);color:var(--ink);font:16px var(--px);cursor:pointer}
+.snd svg{width:20px;height:20px}.snd .x{display:none}.snd.off{color:var(--dim)}.snd.off .x{display:inline}.snd.off .w{display:none}
+nav.tabs{display:none}
+@media(max-width:899px){
+  .app{padding-top:18px}
+  #tab-jouer{grid-template-columns:minmax(0,1fr);gap:18px}
+  .tab{display:none}.tab.on{display:grid}
+  #tab-progres,#tab-carnet{margin-top:0}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:4px solid var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;color:var(--dim);text-decoration:none;font:16px var(--px);border:3px solid transparent}
+  nav.tabs a svg{width:24px;height:24px}
+  nav.tabs a[aria-current=page]{color:var(--ink);background:var(--panel2);border-color:var(--line)}
+  nav.tabs b{position:absolute;top:4px;left:calc(50% + 8px);min-width:22px;height:22px;padding:0 5px;background:var(--pink);color:#2a0c1c;font:14px/22px var(--px);text-align:center;border:2px solid var(--edge)}
+  .kbd{display:none}
+  body.focus .hd,body.focus .stats,body.focus .acts,body.focus .disp,body.focus .chipsec{display:none}
+  body.focus .panel{padding:10px}
+}
+@media(max-width:440px){.act{min-height:74px;font-size:14px;gap:6px}.act svg{width:26px;height:26px}.st span{font-size:13px}.st svg{width:24px;height:24px}.seg{gap:2px}.seg i{width:8px;height:8px}#hearts svg{width:22px;height:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+  <section id="tab-jouer" class="tab on" aria-label="Jouer">
+    <div class="col">
+      <header class="hd">
+        <div><h1>Napoléon</h1><p id="sub"></p></div>
+        <div class="hr"><div id="hearts" role="img"></div><button id="mute" class="snd" data-act="mute" aria-pressed="true"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2l3-3h1v8h-1l-3-3h-2z" fill="currentColor"/><path class="w" d="M8 3h1v4h-1z" fill="currentColor"/><path class="x" d="M7 3h1v1h-1zM9 3h1v1h-1zM8 4h1v2h-1zM7 6h1v1h-1zM9 6h1v1h-1z" fill="currentColor"/></svg><span>Voix activée</span></button></div>
+      </header>
+      <div class="panel">
+        <div id="pet" data-act="poke" role="button" tabindex="0" aria-label="Toucher Napoléon"></div>
+        <p class="say" aria-live="polite"><b id="sayTr"></b><small id="sayFr"></small></p>
+        <div class="stats">
+          <div class="st" id="st-food"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h4v1h1v1h1v4h-1v1h-6v-1h-1v-4h1v-1h1z" fill="#fff"/><path d="M1 6h8v2h-8z" fill="#2f5d3a"/><path d="M4 2h2v1h-2z" fill="#ffc2dc"/></svg><span>Faim</span><div class="seg"></div></div>
+          <div class="st" id="st-clean"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1h1v2h1v3h-1v1h-1v1h-2v-1h-1v-1h-1v-3h1v-2h1z" fill="#8fd3ff"/><path d="M4 4h1v2h-1z" fill="#fff"/></svg><span>Propreté</span><div class="seg"></div></div>
+          <div class="st" id="st-joy"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v3h3v2h-1v1h-1v3h-2v-1h-1v1h-2v-3h-1v-1h-1v-2h3z" fill="#ffd166"/><path d="M4 4h1v1h-1zM6 4h1v1h-1z" fill="#6b4a12"/></svg><span>Joie</span><div class="seg"></div></div>
+          <div class="st" id="st-energy"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h3v1h-1v2h2v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-3h-2v-1h1v-1h1v-1h1v-1h1z" fill="#ffd166"/></svg><span>Énergie</span><div class="seg"></div></div>
+          <div class="st" id="st-mem"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h3v1h2v-1h3v6h-3v1h-2v-1h-3z" fill="#7fb8ff"/><path d="M5 3h0v5h0z" fill="#fff"/><path d="M2 3h2v1h-2zM6 3h2v1h-2zM2 5h2v1h-2zM6 5h2v1h-2z" fill="#fff"/></svg><span>Mémoire</span><div class="seg"></div></div>
+        </div>
+        <div class="acts">
+          <button class="act" id="a-feed" data-act="feed"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"></svg><span>Nourrir</span></button>
+          <button class="act" id="a-wash" data-act="wash"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"></svg><span>Laver</span></button>
+          <button class="act" id="a-play" data-act="play"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"></svg><span>Jouer</span></button>
+          <button class="act" id="a-learn" data-act="learn"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"></svg><span>Leçon</span></button>
+          <button class="act" id="a-sleep" data-act="sleep"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"></svg><span>Dormir</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel disp">
+        <div class="big"><b id="bigN">00</b><span id="bigL"></span></div>
+        <div id="bars"></div><p id="barsL"></p>
+        <button id="cta" class="cta" data-act="cta"><span id="ctaT"></span><small id="ctaS"></small></button>
+        <div class="chipsec"><p class="lab">Leçons de turc débloquées</p><div id="chips"></div></div>
+      </div>
+      <section class="card" id="zone" tabindex="-1"></section>
+    </div>
+  </section>
+
+  <section id="tab-progres" class="tab" aria-label="Progrès">
+    <div class="card">
+      <h2>Croissance</h2>
+      <div class="lvl"><b id="stage"></b><span id="stageFr"></span></div>
+      <div class="bar"><i id="b-xp"></i></div>
+      <p class="xpt" id="xpTxt"></p>
+      <div class="figs">
+        <div><strong id="fDeck">0</strong><span>mots appris</span></div>
+        <div><strong id="fMast">0</strong><span>mots maîtrisés</span></div>
+        <div><strong id="fDue">0</strong><span>à réviser</span></div>
+        <div><strong id="fStreak">0 j</strong><span>jours d’affilée</span></div>
+      </div>
+    </div>
+    <div class="card"><h2>Vitrine à baklavas</h2><p class="xpt" id="vitTxt"></p><ul class="vitl" id="vit"></ul></div>
+    <div class="card">
+      <h2>Réglages</h2>
+      <label class="fld" for="nm">Prénom de l’élève (Napoléon le saluera)<input id="nm" maxlength="24" autocomplete="off" placeholder="ex. Thomas"></label>
+      <p class="note">Les progrès restent dans ce navigateur, sur cet appareil.</p>
+      <div class="row"><button class="btn ghost" data-act="reset">Recommencer à zéro</button></div>
+    </div>
+  </section>
+
+  <section id="tab-carnet" class="tab" aria-label="Carnet de mots">
+    <div class="card"><h2>Carnet de mots</h2><input id="find" type="search" placeholder="Chercher un mot (turc ou français)" aria-label="Chercher un mot"><div id="book"></div></div>
+  </section>
+</main>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#jouer" data-tab="jouer" aria-current="page"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1zM3 3v1h1v-1zM5 3v1h1v-1zM3 5h3v1h-3z" fill="currentColor" fill-rule="evenodd"/></svg>Jouer<b id="badge" hidden></b></a>
+  <a href="#progres" data-tab="progres"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 5h2v2h-2zM3 3h2v4h-2zM5 1h2v6h-2z" fill="currentColor"/></svg>Progrès</a>
+  <a href="#carnet" data-tab="carnet"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h3v1h1v-1h3v6h-3v-1h-1v1h-3zM2 2v4h2v-4zM5 2v4h2v-4z" fill="currentColor" fill-rule="evenodd"/></svg>Carnet</a>
+</nav>
+
+<script>
+{
+const RAW=`#Salutations|Le turc se lit comme il s’écrit : chaque lettre se prononce toujours pareil. Celui qui part dit « Hoşça kal », celui qui reste répond « Güle güle ».
+Merhaba|Bonjour|mèr-ha-ba
+Günaydın|Bonjour (le matin)|gu-naï-deun
+İyi akşamlar|Bonsoir|i-yi ak-cham-lar
+İyi geceler|Bonne nuit|i-yi guè-djè-lèr
+Nasılsın?|Comment vas-tu ?|na-seul-seun
+İyiyim|Je vais bien|i-yi-yim
+Teşekkür ederim|Merci|tè-chèk-kur è-dè-rim
+Hoşça kal|Au revoir (celui qui part)|hoch-tcha kal
+Güle güle|Au revoir (celui qui reste)|gu-lè gu-lè
+#Politesse|« Afiyet olsun » se dit avant ou après un repas. « Kolay gelsin » se dit à quelqu’un qui travaille : c’est un « bon courage » très courant.
+Evet|Oui|è-vèt
+Hayır|Non|ha-yeur
+Lütfen|S’il te plaît|lut-fèn
+Tamam|D’accord|ta-mam
+Rica ederim|De rien|ri-dja è-dè-rim
+Özür dilerim|Je suis désolé(e)|eu-zur di-lè-rim
+Pardon|Pardon|par-don
+Afiyet olsun|Bon appétit|a-fi-yèt ol-soun
+Kolay gelsin|Bon courage (au travail)|ko-laï guèl-sin
+#Les lettres spéciales|ç = « tch », ş = « ch », c = « dj », ö = « eu », ü = « u », ı (sans point) = un « e » très bref. Le ğ ne se prononce pas : il allonge la voyelle d’avant.
+çiçek|fleur|tchi-tchèk
+şeker|sucre|chè-kèr
+cam|vitre|djam
+dağ|montagne|daa
+kız|fille|keuz
+göz|œil|gueuz
+gül|rose|gul
+üzüm|raisin|u-zum
+ışık|lumière|eu-cheuk
+#Les nombres de 1 à 10|Après un nombre, le nom reste au singulier : « iki çay » veut dire « deux thés ».
+bir|un (1)|bir
+iki|deux (2)|i-ki
+üç|trois (3)|utch
+dört|quatre (4)|deurt
+beş|cinq (5)|bèch
+altı|six (6)|al-teu
+yedi|sept (7)|yè-di
+sekiz|huit (8)|sè-kiz
+dokuz|neuf (9)|do-kouz
+on|dix (10)|on
+#Se présenter|« Je suis » se colle à la fin du mot : Fransız (Français) + ım = Fransızım (je suis Français).
+Adın ne?|Comment tu t’appelles ?|a-deun nè
+Benim adım…|Je m’appelle…|bè-nim a-deum
+Memnun oldum|Enchanté(e)|mèm-noun ol-doum
+Nerelisin?|D’où viens-tu ?|nè-rè-li-sin
+Fransızım|Je suis français(e)|fran-seu-zeum
+Türkçe öğreniyorum|J’apprends le turc|turk-tchè eu-rè-ni-yo-roum
+Biraz Türkçe konuşuyorum|Je parle un peu turc|bi-raz turk-tchè ko-nou-chou-yo-roum
+Anlamıyorum|Je ne comprends pas|an-la-meu-yo-roum
+#La famille|« Abla » (grande sœur) et « abi » (grand frère) s’emploient aussi, avec affection, pour des inconnus un peu plus âgés.
+anne|mère|an-nè
+baba|père|ba-ba
+kardeş|frère / sœur|kar-dèch
+abla|grande sœur|ab-la
+ağabey|grand frère|a-bi (on dit « abi »)
+dede|grand-père|dè-dè
+anneanne|grand-mère (côté maman)|an-nè-an-nè
+babaanne|grand-mère (côté papa)|ba-ba-an-nè
+eş|mari / femme (conjoint)|èch
+aile|famille|a-i-lè
+#Le petit-déjeuner|Le kahvaltı turc est un vrai festin : pain, fromage, olives, œufs et beaucoup de thé. Pour commander : « Bir çay, lütfen ».
+kahvaltı|petit-déjeuner|kah-val-teu
+ekmek|pain|èk-mèk
+su|eau|sou
+çay|thé|tchaï
+kahve|café|kah-vè
+süt|lait|sut
+yumurta|œuf|you-mour-ta
+peynir|fromage|pèy-nir
+zeytin|olive|zèy-tin
+Bir çay, lütfen|Un thé, s’il vous plaît|bir tchaï lut-fèn
+#Au restaurant|« İstiyorum » veut dire « je veux » : Su istiyorum = je veux de l’eau. Ajoute « lütfen » pour être poli.
+çorba|soupe|tchor-ba
+tavuk|poulet|ta-vouk
+balık|poisson|ba-leuk
+et|viande|èt
+pilav|riz pilaf|pi-lav
+tatlı|dessert|tat-leu
+Su istiyorum|Je veux de l’eau|sou is-ti-yo-roum
+Hesap lütfen|L’addition, s’il vous plaît|hè-sap lut-fèn
+Çok lezzetli|C’est délicieux|tchok lèz-zèt-li
+#Les couleurs|L’adjectif se place avant le nom, comme en anglais : kırmızı elma = une pomme rouge.
+kırmızı|rouge|keur-meu-zeu
+mavi|bleu|ma-vi
+yeşil|vert|yè-chil
+sarı|jaune|sa-reu
+siyah|noir|si-yah
+beyaz|blanc|bè-yaz
+turuncu|orange (couleur)|tou-roun-djou
+mor|violet|mor
+pembe|rose (couleur)|pèm-bè
+kırmızı elma|une pomme rouge|keur-meu-zeu èl-ma
+#Le pluriel|Pluriel = -ler ou -lar selon la dernière voyelle du mot : après e, i, ö, ü → -ler ; après a, ı, o, u → -lar. C’est l’harmonie vocalique.
+ev|maison|èv
+evler|maisons|èv-lèr
+kitap|livre|ki-tap
+kitaplar|livres|ki-tap-lar
+çocuk|enfant|tcho-djouk
+çocuklar|enfants|tcho-djouk-lar
+elma|pomme|èl-ma
+elmalar|pommes|èl-ma-lar
+gün|jour|gun
+günler|jours|gun-lèr
+#Les animaux|Pour appeler un chat en Turquie, on dit « pisi pisi ». Les chats sont partout à Istanbul !
+kedi|chat|kè-di
+köpek|chien|keu-pèk
+kuş|oiseau|kouch
+at|cheval|at
+tavşan|lapin|tav-chan
+inek|vache|i-nèk
+koyun|mouton|ko-youn
+aslan|lion|as-lan
+pisi pisi|minou minou (pour appeler un chat)|pi-si pi-si
+#Var et yok|« Var » = il y a / j’ai ; « yok » = il n’y a pas / je n’ai pas. Pour demander, on ajoute « mı » : Var mı? = Il y en a ?
+Var|Il y a|var
+Yok|Il n’y a pas|yok
+Var mı?|Il y en a ?|var meu
+Ekmek var mı?|Il y a du pain ?|èk-mèk var meu
+Kardeşim var|J’ai un frère / une sœur|kar-dè-chim var
+Vaktim yok|Je n’ai pas le temps|vak-tim yok
+Sorun yok|Pas de problème|so-roun yok
+Hiç yok|Il n’y en a pas du tout|hitch yok
+#Poser des questions|Le petit mot mı / mi / mu / mü transforme une phrase en question oui/non : Çay mı? = Du thé ?
+Ne?|Quoi ?|nè
+Kim?|Qui ?|kim
+Nerede?|Où ?|nè-rè-dè
+Ne zaman?|Quand ?|nè za-man
+Neden?|Pourquoi ?|nè-dèn
+Nasıl?|Comment ?|na-seul
+Kaç?|Combien ? (nombre)|katch
+Ne kadar?|Combien ? (prix, quantité)|nè ka-dar
+Çay mı?|Du thé ?|tchaï meu
+#Les jours|« Cuma » (vendredi) vient d’un mot qui veut dire « rassemblement » : c’est le jour de la grande prière.
+Pazartesi|lundi|pa-zar-tè-si
+Salı|mardi|sa-leu
+Çarşamba|mercredi|tchar-cham-ba
+Perşembe|jeudi|pèr-chèm-bè
+Cuma|vendredi|djou-ma
+Cumartesi|samedi|djou-mar-tè-si
+Pazar|dimanche|pa-zar
+bugün|aujourd’hui|bou-gun
+yarın|demain|ya-reun
+dün|hier|dun
+#Les verbes au présent|Le présent se forme avec -iyor, puis -um pour « je » : gel (venir) → geliyorum. Pour dire non, on ajoute -m- : bilmiyorum (je ne sais pas).
+Geliyorum|J’arrive / je viens|guè-li-yo-roum
+Gidiyorum|J’y vais|gui-di-yo-roum
+Yiyorum|Je mange|yi-yo-roum
+İçiyorum|Je bois|i-tchi-yo-roum
+Uyuyorum|Je dors|ou-you-yo-roum
+Seviyorum|J’aime|sè-vi-yo-roum
+Biliyorum|Je sais|bi-li-yo-roum
+Bilmiyorum|Je ne sais pas|bil-mi-yo-roum
+#En voyage|« Misiniz? » à la fin d’une phrase la rend polie, comme le vouvoiement : Tekrar eder misiniz? = Pouvez-vous répéter ?
+Tuvalet nerede?|Où sont les toilettes ?|tou-va-lèt nè-rè-dè
+Yavaş lütfen|Plus lentement, s’il vous plaît|ya-vach lut-fèn
+Tekrar eder misiniz?|Pouvez-vous répéter ?|tèk-rar è-dèr mi-si-niz
+Yardım eder misiniz?|Pouvez-vous m’aider ?|yar-deum è-dèr mi-si-niz
+Bu ne kadar?|Combien ça coûte ?|bou nè ka-dar
+Çok güzel|Très beau|tchok gu-zèl
+Görüşürüz|À plus tard|gueu-ru-chu-ruz
+Sevgilim|Mon amour|sèv-gui-lim
+Seni seviyorum|Je t’aime|sè-ni sè-vi-yo-roum`;
+const INS=[['Seni gidi seni!','Ah, toi alors, petit coquin !'],['Şapşal!','Gros bêta !'],['Kaz kafalı!','Tête de linotte ! (mot à mot : tête d’oie)'],['Patates!','Espèce de patate !'],['Seni şebek seni!','Espèce de petit clown !'],['Uyuşuk!','Mollasson !'],['Mıymıntı!','Gros lambin !'],['Aklın nerede?','Mais où as-tu la tête ?'],['Bu ne biçim cevap?','C’est quoi, cette réponse ?'],['Bön bön bakma!','Ne reste pas là à regarder bêtement !'],['Ay, çok ayıp!','Oh, c’est honteux !'],['Tembel!','Paresseux !'],['Hödük!','Espèce de rustre !'],['Gözünü seveyim, biraz dikkat!','Par pitié, un peu d’attention !']];
+const KINDS=[['Fıstıklı baklava','à la pistache','kare','fistik'],['Cevizli baklava','aux noix','kare','ceviz'],['Fındıklı baklava','aux noisettes','kare','findik'],['Havuç dilimi','« tranche de carotte », triangle à la pistache','havuc','fistik'],['Şöbiyet','triangle fourré à la crème','havuc','fistik'],['Burma baklava','roulée, aux noix','burma','ceviz'],['Fıstıklı dürüm','roulée serrée à la pistache','burma','fistik'],['Bülbül yuvası','« nid de rossignol » à la pistache','yuva','fistik'],['Cevizli bülbül yuvası','nid de rossignol aux noix','yuva','ceviz'],['Midye baklava','en forme de coquillage','midye','fistik'],['Çikolatalı baklava','au chocolat','kare','cikolata'],['Soğuk baklava','froide, au lait et au cacao','kare','cikolata'],['Kuru baklava','sèche et bien croustillante','kare','ceviz'],['Sütlü nuriye','au lait et aux noisettes','kare','findik']];
+const TOPS=[['sade','nature'],['kaymaklı','avec du kaymak (crème épaisse)'],['dondurmalı','avec une boule de glace'],['gül yapraklı','aux pétales de rose'],['ballı','au miel'],['tarçınlı','à la cannelle'],['fıstık tozlu','saupoudrée de pistache']];
+
+const LES=[],W=[];
+RAW.trim().split('\n').forEach(l=>{if(l[0]==='#'){const [t,tip]=l.slice(1).split('|');LES.push({t,tip,w:[]})}else{const [tr,fr,p]=l.split('|'),w={tr,fr,p,l:LES.length-1};LES[LES.length-1].w.push(w);W.push(w)}});
+const STAGES=[['Yumurta','œuf',0],['Bebek','bébé',0],['Çocuk','enfant',2],['Genç','ado',5],['Yetişkin','adulte',9],['Bilge','sage',14]];
+const IDLE={happy:[['Bugün çok mutluyum!','Je suis très heureux aujourd’hui !'],['Ben imparatorum!','Je suis l’empereur !'],['Hadi oynayalım!','Allez, jouons !'],['Türkçe çok güzel!','Le turc, c’est très beau !']],ok:[['Merhaba!','Bonjour !'],['Bir şey öğrenelim mi?','On apprend quelque chose ?'],['Nasılsın?','Comment vas-tu ?']]};
+const NUT={fistik:'#79a83a',ceviz:'#8a5a2b',findik:'#b5803f',cikolata:'#5a3320'};
+const ICON={wash:'<path d="M2 5h6v1h1v2h-1v1h-6v-1h-1v-2h1z" fill="#ff9fd0"/><path d="M3 6h2v1h-2z" fill="#fff"/><path d="M5 1h2v2h-2zM2 2h1v1h-1zM8 3h1v1h-1z" fill="#bfe6ff"/>',feed:'<path d="M1 4h8v1h-1v2h-1v1h-4v-1h-1v-2h-1z" fill="#c9c3e8"/><path d="M2 3h6v1h-6z" fill="#fff"/><path d="M3 2h1v1h-1zM5 1h1v2h-1z" fill="#ff9fb8"/>',play:'<path d="M3 1h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#7fb8ff"/><path d="M3 2h2v1h-1v1h-1z" fill="#fff"/><path d="M5 4h3v1h-3zM4 6h3v1h-3z" fill="#4a7fd6"/>',learn:'<path d="M0 1h10v6h-10z" fill="#8a5a2b"/><path d="M1 2h8v4h-8z" fill="#2f5d3a"/><path d="M2 3h3v1h-3zM3 4h4v1h-4z" fill="#fff"/><path d="M2 7h1v2h-1zM7 7h1v2h-1z" fill="#8a5a2b"/>',moon:'<path d="M4 1h3v1h-1v1h-1v3h1v1h2v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z" fill="#ffd166"/>',sun:'<path d="M3 2h4v1h1v4h-1v1h-4v-1h-1v-4h1z" fill="#ffd166"/><path d="M4 0h2v1h-2zM4 9h2v1h-2zM0 4h1v2h-1zM9 4h1v2h-1z" fill="#ffb347"/>'};
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 9h5l5-5h2v16h-2l-5-5H3z" fill="currentColor"/><path d="M17 9h2v6h-2zM20 6h2v12h-2z" fill="currentColor"/></svg>';
+const PAL={l:'#6f8cf0',b:'#22349a',v:'#d8cfba',p:'#efb592',g:'#9be36a',K:'#1d1b33',H:'#2a2840',h:'#4a4670',S:'#ffdcbc',P:'#ff9fa6',D:'#5a3a26',E:'#1d1b33',w:'#ffffff',M:'#c2405a',B:'#3554c9',W:'#fbf8f0',R:'#e6414f',Y:'#ffc94d',G:'#c9d0dc',T:'#62b8ff'};
+const NAP=["........KKKKKKKK........",".....KKKhhhhhhhhKKK.....","...KKHHHhhhhhhhhHHHKK...","..KHHHHHHHHHBWRHHHHHHK..",".KHHHHHHHHHHBWRHHHHHHHK.","KHHHHHHHHHHHHHHHHHHHHHHK",".KKKKKKKKKKKKKKKKKKKKKK.","..KSSSDDDSSSSSSSSSSSSK..","..KSSSSDDSSSSSSSSSSSSK..","..KSSSwEESSSSSSwEESSSK..","..KSSSEEESSSSSSEEESSSK..","..KSSSEEESSSSSSEEESSSK..","..KSPPSSSSSSSSSSSSPPSK..","..KSSSSSSSSMMSSSSSSSSK..","..KSSSSSSSSSSSSSSSSSSK..","...KSSSSSSSSSSSSSSSSK...","....KKSSSSSSSSSSSSKK....",".....KKKKWWWWWWKKKK.....","....KBBBBWWWWWWBBBBK....","...KBBBBBWWSSWWBBBBBK...","...KBBBBBWWWWWWBBBBBK...","....KBBBBBBBBBBBBBBK....","....KWWWKK....KKWWWK....","....KKKKK......KKKKK...."];
+const EGG=["....KKKKKK....","...KWWWWWWK...","..KWWWWWWWWK..","..KWWBBWWWWK..",".KWWWBBWWWWWK.",".KWWWWWWWRRWK.",".KWWWWWWWRRWK.","KWWWWWWWWWWWWK","KWWBBWWWWWWWWK","KWWBBWWWWWWWWK","KWWWWWWWWBBWWK","KWWWWWWWWBBWWK",".KWWRRWWWWWWK.",".KWWRRWWWWWWK.","..KWWWWWWWWK..","...KKKKKKKK..."];
+const INT=[0,10,1440,4320,10080,21600,43200,86400].map(m=>m*6e4),WEEK=7*864e5;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=v=>Math.max(0,Math.min(100,v));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickA=a=>a[Math.random()*a.length|0];
+const norm=t=>t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+const dur=ms=>{const m=Math.max(1,Math.round(ms/6e4));if(m<60)return plural(m,'minute');const h=Math.round(m/60);if(h<24)return plural(h,'heure');return plural(Math.round(h/24),'jour')};
+const KEY='tamamgotchi-v1';
+const def=()=>({food:80,joy:80,energy:80,xp:0,asleep:false,last:Date.now(),streak:0,lastDay:'',name:'',ok:0,tot:0,bak:[],hatched:false,cracks:0,start:0,cards:{},lessons:{},run:0,sess:0,weight:0,eatDay:'',eatN:0,extra:0,lastWash:Date.now(),mute:false});
+let S;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.hatched===undefined&&o.xp>=30)o.hatched=true;S=Object.assign(def(),o)}catch(e){S=def()}
+if(S.hatched&&!S.start)S.start=Date.now();
+if(!S.lastWash)S.lastWash=Date.now();
+if(!S.sess&&S.xp>=40)S.sess=Math.min(8,Math.floor(S.xp/40));
+if(S.sc){for(const k in S.sc){if(W.some(w=>w.tr===k)&&!S.cards[k])S.cards[k]={b:S.sc[k]>=3?3:1,due:Date.now()}}delete S.sc}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stageOf=()=>{if(!S.hatched)return 0;let s=1;for(let i=2;i<STAGES.length;i++)if(S.sess>=STAGES[i][2])s=i;return s};
+const vbOf=(st,sh)=>{if(st===0)return[30,24];const w=Math.max(30,Math.round(52-Math.min(16,S.sess)*1.35));return[w,Math.max(Math.round(w*.78),sh+2)]};
+const timeWeek=()=>S.start?Math.floor((Date.now()-S.start)/WEEK)+1:1;
+const curWeek=()=>Math.min(LES.length,timeWeek()+(S.extra||0));
+const nextLessonIn=()=>curWeek()>=LES.length||!S.start?null:S.start+timeWeek()*WEEK-Date.now();
+const deck=()=>W.filter(w=>S.cards[w.tr]);
+const dueList=()=>deck().filter(w=>S.cards[w.tr].due<=Date.now()).sort((a,b)=>S.cards[a.tr].due-S.cards[b.tr].due);
+/* son : enregistrements turcs intégrés (audio.json), voix du téléphone en secours */
+let AUD={},aq=[];const AU=new Audio();AU.preload='auto';
+const akey=t=>String(t).replace('…','').trim();
+try{fetch('audio.json').then(r=>r.ok?r.json():{}).then(j=>{AUD=j||{}}).catch(()=>{})}catch(e){}
+const TTS='speechSynthesis' in window;let trVoice=null;
+const pickVoice=()=>{try{trVoice=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang))||null}catch(e){}};
+if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function ttsSay(k){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(k);u.lang='tr-TR';if(trVoice)u.voice=trVoice;u.rate=.8;u.onend=next;setTimeout(()=>speechSynthesis.speak(u),40)}catch(e){}}
+function playNow(t){const k=akey(t);onSpeak(k);const d=AUD[k];if(!d)return ttsSay(k);
+  try{AU.pause();AU.src='data:audio/mpeg;base64,'+d;const p=AU.play();if(p&&p.catch)p.catch(()=>ttsSay(k))}catch(e){ttsSay(k)}}
+function next(){if(aq.length)setTimeout(()=>playNow(aq.shift()),300)}
+AU.addEventListener('ended',next);
+function speak(t){aq=[];playNow(t)}
+function petSpeak(t){if(!S.mute)speak(t)}
+function renderMute(){const b=$('#mute');b.setAttribute('aria-pressed',String(!S.mute));b.querySelector('span').textContent=S.mute?'Voix coupée':'Voix activée';b.classList.toggle('off',S.mute)}
+function speakList(l){aq=l.slice(1);playNow(l[0])}
+const spk=t=>`<button class="ear" data-act="speak" data-t="${esc(t)}" aria-label="Écouter ${esc(t)}">${SPK}</button>`;
+let Q=null,SES=null,lastW=null,lastSay=0,sig='',lastIns=-1,busy=false;
+
+function bakSVG(b){const k=KINDS[b.k],n=NUT[k[3]],P='#e3a43b',D='#b4741d',S2='#c98a2a',Lt='#f6cf7a';let g='';
+  switch(k[2]){
+    case'kare':g=`<path d="M60 20L96 40L60 60L24 40Z" fill="${P}" stroke="${D}" stroke-width="2"/><path d="M24 40L60 60V72L24 52Z" fill="${D}"/><path d="M60 60L96 40V52L60 72Z" fill="${S2}"/><path d="M24 46L60 66L96 46" fill="none" stroke="${n}" stroke-width="4"/><path d="M60 28L82 40L60 52L38 40Z" fill="none" stroke="${Lt}" stroke-width="1.5"/>`;break;
+    case'havuc':g=`<path d="M28 30L96 40L40 58Z" fill="${P}" stroke="${D}" stroke-width="2"/><path d="M40 58L96 40V54L40 72Z" fill="${S2}"/><path d="M40 64L96 46" stroke="${n}" stroke-width="7"/>${k[0]==='Şöbiyet'?'<path d="M44 60L94 43" stroke="#fffaf0" stroke-width="2.5"/>':''}`;break;
+    case'burma':g=`<rect x="18" y="34" width="80" height="28" rx="14" fill="${P}" stroke="${D}" stroke-width="2"/>${[34,48,62,76].map(x=>`<path d="M${x} 35v26" stroke="${D}" stroke-width="1.5" opacity=".6"/>`).join('')}<circle cx="92" cy="48" r="14" fill="${Lt}" stroke="${D}" stroke-width="2"/><path d="M92 48m-9 0a9 9 0 1 1 9 9a6 6 0 1 1-6-6" fill="none" stroke="${D}" stroke-width="1.5"/><circle cx="92" cy="48" r="4" fill="${n}"/>`;break;
+    case'yuva':g=`<circle cx="60" cy="46" r="27" fill="${P}" stroke="${D}" stroke-width="2"/><circle cx="60" cy="46" r="19" fill="none" stroke="${D}" stroke-width="1.5" stroke-dasharray="5 3"/><circle cx="60" cy="46" r="12" fill="${D}"/>${[[56,43],[64,43],[60,49],[55,50],[65,50],[60,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${n}"/>`).join('')}`;break;
+    default:g=`<path d="M24 60Q60 6 96 60Z" fill="${P}" stroke="${D}" stroke-width="2"/>${[34,47,60,73,86].map(x=>`<path d="M60 60L${x} ${x===60?24:x<60?36+(60-x)/2:36+(x-60)/2}" stroke="${D}" stroke-width="1.5" opacity=".6"/>`).join('')}<path d="M28 60H92" stroke="${n}" stroke-width="5" stroke-linecap="round"/>`}
+  const t=b.t;let top='';
+  if(t===1)top='<ellipse cx="58" cy="34" rx="13" ry="7" fill="#fffaf0" stroke="#e8dcc5" stroke-width="1.5"/>';
+  if(t===2)top='<circle cx="100" cy="60" r="11" fill="#fff6e0" stroke="#eadcbc" stroke-width="1.5"/><circle cx="97" cy="56" r="3" fill="#fff"/>';
+  if(t===3)top=[[50,32,-30],[60,29,0],[70,33,30]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#e86a8a" transform="rotate(${r} ${x} ${y})"/>`).join('');
+  if(t===4)top='<path d="M40 50q2 10 0 14q-3-4 0-14zM70 54q2 9 0 12q-3-3 0-12zM86 46q2 8 0 11q-3-3 0-11z" fill="#d98a10" opacity=".85"/>';
+  if(t===5)top=[[46,36],[56,31],[66,38],[74,33],[58,42],[50,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#7a4a1f"/>`).join('');
+  if(t===6)top=[[44,38],[50,33],[56,40],[62,30],[66,37],[72,34],[58,35],[76,40],[48,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#79a83a"/>`).join('');
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90" viewBox="0 0 120 90" role="img" aria-label="${esc(bakName(b))}"><ellipse cx="60" cy="76" rx="52" ry="10" fill="#fff" stroke="#d9dde6" stroke-width="2"/>${g}${top}</svg>`}
+
+const bakName=b=>KINDS[b.k][0]+(b.t?', '+TOPS[b.t][0]:'');
+const bakFr=b=>'Baklava '+KINDS[b.k][1]+(b.t?', '+TOPS[b.t][1]:'');
+function newBak(){const used=new Set(S.bak.map(b=>b.k+'-'+b.t)),free=[];
+  KINDS.forEach((_,k)=>TOPS.forEach((_,t)=>{if(!used.has(k+'-'+t))free.push({k,t})}));
+  const last=S.bak[S.bak.length-1];let c=free.filter(b=>!last||b.k!==last.k);if(!c.length)c=free;
+  if(!c.length)c=[{k:Math.random()*KINDS.length|0,t:Math.random()*TOPS.length|0}];
+  S.bak.push(pickA(c))}
+const IMC={};
+function fillPix(){document.querySelectorAll('canvas[data-b]:not([data-done])').forEach(c=>{const b=S.bak[+c.dataset.b];if(!b)return;c.dataset.done='1';
+  const k=b.k+'-'+b.t,draw=im=>{try{const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height)}catch(e){}};
+  let im=IMC[k];if(im&&im.complete&&im.naturalWidth){draw(im);return}
+  if(!im){im=new Image();IMC[k]=im;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(bakSVG(b))}
+  im.addEventListener('load',()=>draw(im),{once:true})})}
+const pixBak=i=>`<canvas class="px" width="48" height="36" data-b="${i}" role="img" aria-label="${esc(bakName(S.bak[i]))}"></canvas>`;
+const insult=()=>{let i;do{i=Math.random()*INS.length|0}while(i===lastIns);lastIns=i;return INS[i]};
+
+/* ---------- dessin ---------- */
+function rects(g,ox,oy,cls){let o='';g.forEach((r,y)=>{let x=0;while(x<r.length){const c=r[x];if(c==='.'){x++;continue}let e=x;while(e<r.length&&r[e]===c)e++;o+=`<rect x="${ox+x}" y="${oy+y}" width="${e-x}" height="1" fill="${PAL[c]}"/>`;x=e}});return o}
+function napGrid(st,m){const g=NAP.map(r=>r.split('')),set=(y,x,c)=>{if(g[y]&&g[y][x]!==undefined)g[y][x]=c};
+  const clearEyes=()=>{for(let y=9;y<=11;y++)for(const x of[6,7,8,15,16,17])set(y,x,'S')};
+  if(m==='happy'){clearEyes();[[10,7],[11,6],[11,8],[10,16],[11,15],[11,17]].forEach(([y,x])=>set(y,x,'E'));set(13,11,'S');set(13,12,'S');[[13,10],[14,11],[14,12],[13,13]].forEach(([y,x])=>set(y,x,'M'))}
+  if(m==='sad'){set(12,8,'T');set(13,8,'T');set(13,11,'M');set(13,12,'M');set(14,10,'M');set(14,13,'M')}
+  if(m==='sleep'){clearEyes();[6,7,8,15,16,17].forEach(x=>set(11,x,'E'));set(13,12,'S')}
+  if(m==='dizzy'){clearEyes();[[9,6],[9,8],[10,7],[11,6],[11,8],[9,15],[9,17],[10,16],[11,15],[11,17]].forEach(([y,x])=>set(y,x,'E'));set(13,11,'M');set(13,12,'M');set(14,11,'M');set(14,12,'M')}
+  if(st>=3)[[17,4],[17,5],[18,4],[17,18],[17,19],[18,19]].forEach(([y,x])=>set(y,x,'Y'));
+  if(st>=4){set(19,6,'R');set(20,6,'Y')}
+  if(st>=5){set(17,22,'Y');for(let y=18;y<=22;y++)set(y,22,'G')}
+  const grow=i=>g.splice(i+1,0,g[i].slice());
+  if(st>=3)grow(20);if(st>=4)grow(g.length-2);if(st>=5)grow(20);
+  const W8=S.weight||0,edge=r=>{let l=-1,q=-1;r.forEach((c,i)=>{if(c!=='.'){if(l<0)l=i;q=i}});return[l,q]};
+  if(W8>=2)grow(g.length-3);if(W8>=4)grow(g.length-3);
+  const belly=[];for(let y=18;y<g.length-2;y++)if(g[y].includes('B'))belly.push(y);
+  const out=(row,n)=>{for(let k=0;k<n;k++){const[l,q]=edge(row);if(l>0){row[l-1]='K';row[l]=row[l+1]==='K'?'K':'B'}if(q<row.length-1){row[q+1]='K';row[q]=row[q-1]==='K'?'K':'B'}}};
+  if(W8>=1){const wide=Math.min(3,W8+1);for(const y of belly)out(g[y],wide);
+    const nR=W8>=3?3:2,last=belly[belly.length-1],creases=[];for(let k=0;k<nR;k++){const y=last-1-k*2;if(y>belly[0])creases.push(y)}
+    for(const y of belly)if(!creases.includes(y))out(g[y],1);
+    for(const y of creases){const row=g[y],[l,q]=edge(row);for(let x=l+1;x<q;x++)row[x]=row[x]==='B'||row[x]==='Y'||row[x]==='R'?'K':row[x]==='W'||row[x]==='S'?'v':row[x];
+      const nx=g[y+1];if(nx&&belly.includes(y+1)){const[l2,q2]=edge(nx);for(let x=l2+1;x<q2;x++)if(nx[x]==='B')nx[x]='l'}}}
+  if(W8>=2)for(let y=12;y<=15;y++){const row=g[y],[l,q]=edge(row);if(l>0){row[l-1]='K';row[l]='S'}if(q<row.length-1){row[q+1]='K';row[q]='S'}}
+  if(W8>=3){const row=g[16];for(let x=0;x<row.length;x++)if(row[x]==='S')row[x]='p'}
+  return g}
+/* ---------- la chambre ---------- */
+const Rr=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+function roomBase(board){let o=Rr(0,0,88,50,'#3a2f6b');
+  for(let y=4;y<50;y+=6)for(let x=(y/6%2?5:2);x<88;x+=6)o+=Rr(x,y,1,1,'#4a3f80');
+  o+=Rr(0,50,88,16,'#2a2350')+Rr(0,50,88,1,'#4a3f80');for(const x of[14,34,54,74])o+=Rr(x,51,1,15,'#332b5e');
+  if(!board){const sk='#1c1f4a';o+=Rr(7,5,36,24,'#5a4a9a')+Rr(9,7,15,9,sk)+Rr(26,7,15,9,sk)+Rr(9,18,15,9,sk)+Rr(26,18,15,9,sk);
+    o+=Rr(36,9,3,3,'#fff3c4')+Rr(37,9,2,2,sk)+Rr(12,9,1,1,'#fff')+Rr(20,12,1,1,'#fff')+Rr(29,13,1,1,'#fff')+Rr(13,13,6,2,'#4a4a80')+Rr(28,9,5,2,'#4a4a80');
+    o+=Rr(9,24,15,3,'#1d3a5a')+Rr(26,24,15,3,'#1d3a5a')+Rr(9,22,15,2,'#15142e')+Rr(26,22,15,2,'#15142e');
+    o+=Rr(13,20,7,2,'#15142e')+Rr(14,19,5,1,'#15142e')+Rr(15,18,3,1,'#15142e')+Rr(11,18,1,4,'#15142e')+Rr(21,18,1,4,'#15142e')+Rr(30,19,1,3,'#15142e')+Rr(34,20,4,2,'#15142e')+Rr(35,19,2,1,'#15142e');
+    o+=Rr(16,21,1,1,'#ffd36b')+Rr(31,25,3,1,'#fff3c4')+Rr(12,26,2,1,'#ffb070')+Rr(5,29,40,2,'#6e5aaa');
+    o+=Rr(59,22,11,8,'#8a6a3a')+Rr(60,23,9,6,'#e03a3a')+Rr(62,24,1,4,'#fff')+Rr(63,23,1,1,'#fff')+Rr(63,28,1,1,'#fff')+Rr(65,25,2,2,'#fff')}
+  o+=Rr(58,14,24,2,'#6a55b8')+Rr(60,5,3,9,'#d65a9a')+Rr(63,7,3,7,'#4fb3a0')+Rr(66,4,3,10,'#d9b13b')+Rr(71,8,7,6,'#c9c9e0')+Rr(73,10,3,3,'#3554c9')+Rr(76,10,1,3,'#e6414f');
+  o+=Rr(77,31,1,11,'#3f9a5a')+Rr(73,32,4,2,'#4fb36a')+Rr(78,28,4,2,'#4fb36a')+Rr(78,35,4,2,'#3f9a5a')+Rr(73,37,4,2,'#4fb36a')+Rr(72,42,11,2,'#c97a5f')+Rr(73,44,9,6,'#b8664f');
+  o+=Rr(28,54,32,1,'#6e5aaa')+Rr(27,55,34,4,'#5c4a96')+Rr(27,59,34,1,'#463a78');return o}
+const ROOM=[roomBase(false),roomBase(true)];
+const growS=()=>.85+Math.min(16,S.sess)*.035;
+const place=(inner,cx,base,s,h,cls='')=>`<g transform="translate(${(cx-12*s).toFixed(2)} ${(base-h*s).toFixed(2)}) scale(${s.toFixed(3)})"><g class="${cls}">${inner}</g></g>`;
+function petSVG(decap){const st=stageOf(),m=decap?'dizzy':mood();
+  const dim=m==='sleep'?Rr(0,0,88,66,'rgba(10,8,30,.45)'):'';
+  if(st===0){const g=EGG.map(r=>r.split(''));
+    if(S.cracks>=1)[[7,3],[6,4],[7,5],[6,6]].forEach(([y,x])=>g[y][x]='K');
+    if(S.cracks>=2)[[7,7],[6,8],[7,9],[6,10],[7,11]].forEach(([y,x])=>g[y][x]='K');
+    return`<svg viewBox="0 0 88 66" shape-rendering="crispEdges" role="img" aria-label="Un œuf sur un coussin, ${S.cracks} fissure(s) sur 3">${ROOM[0]}<g transform="translate(37 39)"><g class="wob">${rects(g,0,0)}</g></g></svg>`}
+  const g=napGrid(st,m),h=g.length,s=growS();
+  if(decap){const pop=[[2,15],[21,15],[11,13]].map(([x,y])=>`<rect x="${x}" y="${y-1}" width="1" height="3" fill="#ffc94d"/><rect x="${x-1}" y="${y}" width="3" height="1" fill="#ffc94d"/>`).join('');
+    const inner=`<g class="body-sh">${rects(g.slice(17),0,17)}</g><g class="head-fly">${rects(g.slice(0,17),0,0)}</g><rect class="slash" x="-3" y="16" width="30" height="1" fill="#fff"/><g class="pop">${pop}</g>`;
+    return`<svg viewBox="0 0 88 66" shape-rendering="crispEdges" role="img" aria-label="Napoléon perd la tête">${ROOM[0]}${place(inner,44,55,s,h)}</svg>`}
+  let blink='';if(m==='ok'||m==='sad'){let b='';for(let y=9;y<=11;y++)for(const x of[6,7,8,15,16,17])b+=Rr(x,y,1,1,PAL.S);blink=`<g class="blink">${b}${Rr(6,11,3,1,PAL.E)}${Rr(15,11,3,1,PAL.E)}</g>`}
+  const zz=m==='sleep'?`<g class="zz">${Rr(52,24,4,1,'#fff')+Rr(54,25,1,1,'#fff')+Rr(53,26,1,1,'#fff')+Rr(52,27,4,1,'#fff')+Rr(57,17,3,1,'#d9d0ff')+Rr(58,18,1,1,'#d9d0ff')+Rr(57,19,3,1,'#d9d0ff')}</g>`:'';
+  const top=Math.round(55-h*s);let fx='';
+  if(smelly()){const wave=(x,y)=>Rr(x,y,1,2,'#9be36a')+Rr(x+1,y+2,1,2,'#9be36a')+Rr(x,y+4,1,2,'#9be36a')+Rr(x+1,y+6,1,2,'#9be36a');
+    fx+=`<g class="stink">${wave(30,top+2)}${wave(57,top+4)}${wave(25,top+14)}${wave(62,top+16)}</g>`;
+    fx+=`<g class="fly f1">${Rr(31,top-2,1,1,'#111')+Rr(30,top-3,1,1,'#dfe8ff')+Rr(32,top-3,1,1,'#dfe8ff')}</g><g class="fly f2">${Rr(58,top+1,1,1,'#111')+Rr(57,top,1,1,'#dfe8ff')+Rr(59,top,1,1,'#dfe8ff')}</g>`}
+  if(Date.now()-WASH<2600){fx+=`<g class="bubs">${[[30,50],[36,40],[52,46],[58,36],[44,30],[40,48],[50,34]].map(([x,y],i)=>`<g class="bub" style="animation-delay:${i*.15}s">${Rr(x,y,3,3,'rgba(220,240,255,.75)')+Rr(x,y,1,1,'#fff')}</g>`).join('')}</g>`}
+  return`<svg viewBox="0 0 88 66" shape-rendering="crispEdges" role="img" aria-label="Napoléon dans sa chambre, humeur ${m}${smelly()?', il sent mauvais':''}">${ROOM[0]}${place(rects(g,0,0)+blink,44,55,s,h,m==='sleep'?'':'bob')}${dim}${zz}${fx}</svg>`}
+function renderPet(force){if(busy)return;if(BOARD.on){if(force)renderBoard();return}const k=stageOf()+mood()+S.cracks+'-'+S.sess+'-'+(S.weight||0)+smelly();if(!force&&k===sig)return;sig=k;$('#pet').innerHTML=petSVG(false)}
+/* ---------- tableau noir ---------- */
+const BOARD={on:false,mode:'',lines:[],sub:'',head:'',n:0,timer:0};
+const FR={};W.forEach(w=>FR[akey(w.tr)]=w.fr);
+function onSpeak(k){if(BOARD.on&&BOARD.mode==='lesson'&&FR[k])boardWrite(k,FR[k])}
+function boardOn(mode,head){BOARD.on=true;BOARD.mode=mode;BOARD.head=head||'';boardWrite('','')}
+function boardOff(){if(!BOARD.on)return;BOARD.on=false;clearInterval(BOARD.timer);sig='';renderPet(true)}
+function splitLines(t){if(t.length<=12||t.indexOf(' ')<0)return[t];const m=t.length/2;let best=-1;for(let i=0;i<t.length;i++)if(t[i]===' '&&(best<0||Math.abs(i-m)<Math.abs(best-m)))best=i;return[t.slice(0,best),t.slice(best+1)]}
+function boardWrite(t,sub){BOARD.lines=splitLines(t);BOARD.sub=sub;BOARD.n=0;clearInterval(BOARD.timer);renderBoard();
+  const total=BOARD.lines.join('').length;if(!total)return;
+  BOARD.timer=setInterval(()=>{BOARD.n++;drawChalk();if(BOARD.n>=total){clearInterval(BOARD.timer);const a=document.querySelector('#pet .arm');if(a)a.classList.remove('writing')}},matchMedia('(prefers-reduced-motion: reduce)').matches?1:85)}
+function drawChalk(){let left=BOARD.n;BOARD.lines.forEach((l,i)=>{const e=document.getElementById('ch'+i);if(e){e.textContent=l.slice(0,Math.max(0,left));left-=l.length}});
+  const s=document.getElementById('chs');if(s)s.textContent=BOARD.n>=BOARD.lines.join('').length?BOARD.sub:''}
+function renderBoard(){const st=Math.max(1,stageOf()),g=napGrid(st,'ok'),h=g.length,s=growS();
+  const Ls=BOARD.lines,mx=Math.max(1,...Ls.map(l=>l.length)),fs=Math.min(4.4,35/mx),ys=Ls.length>1?[17,17+fs*1.6]:[20];
+  const sfs=Math.min(2.6,36/Math.max(1,BOARD.sub.length*.62));
+  const arm=`<g class="arm${Ls.join('').length?' writing':''}">${Rr(2,17,2,1,PAL.B)+Rr(1,16,2,1,PAL.B)+Rr(0,15,2,1,PAL.B)+Rr(-1,14,2,1,PAL.S)+Rr(-2,13,1,1,'#fff')}</g>`;
+  $('#pet').innerHTML=`<svg viewBox="0 0 88 66" shape-rendering="crispEdges" role="img" aria-label="Napoléon écrit au tableau">${ROOM[1]}
+  ${Rr(4,4,44,32,'#8a5a2b')+Rr(5,5,42,30,'#2f5d3a')+Rr(5,5,42,1,'#3f7a4d')+Rr(6,35,40,1,'#6b4220')+Rr(36,34,3,1,'#fff')+Rr(9,34,2,1,'#ffe08a')}
+  <text x="8" y="10" font-family="Tiny5,monospace" font-size="3" fill="#ffe08a">${esc(BOARD.head)}</text>
+  ${Ls.map((l,i)=>`<text id="ch${i}" x="26" y="${ys[i]}" text-anchor="middle" font-family="Tiny5,monospace" font-size="${fs.toFixed(2)}" fill="#f4f4ea"></text>`).join('')}
+  <text id="chs" x="26" y="31" text-anchor="middle" font-family="Pixelify Sans,monospace" font-size="${sfs.toFixed(2)}" fill="#ffe08a"></text>
+  ${place(rects(g,0,0)+arm,62,55,s,h)}</svg>`;drawChalk()}
+function decap(){busy=true;clearInterval(BOARD.timer);$('#pet').innerHTML=petSVG(true);say('Kafamı kaybettim!','J’ai perdu la tête ! (trois erreurs d’affilée)');aq=[];if(!S.mute)aq.push('Kafamı kaybettim!');
+  setTimeout(()=>{busy=false;renderPet(true)},2900)}
+
+
+/* ---------- état ---------- */
+function decay(){const now=Date.now();let h=(now-S.last)/36e5;S.last=now;if(!(h>0)||!S.hatched)return;h=Math.min(h,48);
+  S.food=cl(S.food-5*h);S.joy=cl(S.joy-4*h);S.energy=cl(S.asleep?S.energy+25*h:S.energy-3*h)}
+function mood(){if(S.asleep)return'sleep';if(Math.min(S.food,S.joy,S.energy)<25)return'sad';return(S.food+S.joy+S.energy)/3>60?'happy':'ok'}
+function say(tr,fr){$('#sayTr').textContent=tr;$('#sayFr').textContent=fr;lastSay=Date.now()}
+function pickCard(){const d=dueList().filter(w=>w!==lastW);if(d.length)return lastW=d[0];
+  const all=deck().filter(w=>w!==lastW).sort((a,b)=>S.cards[a.tr].due-S.cards[b.tr].due);if(!all.length)return deck()[0]||null;return lastW=pickA(all.slice(0,5))}
+function grade(w,ok){const now=Date.now(),c=S.cards[w.tr]||{b:0,due:now};
+  if(!ok){c.b=1;c.due=now+INT[1]}else if(c.due<=now){c.b=Math.min(7,c.b+1);c.due=now+INT[c.b]}S.cards[w.tr]=c}
+function gain(n){S.xp+=n;return''}
+function growUp(){const a=stageOf();S.sess++;const b=stageOf(),st=STAGES[b];sig='';
+  if(b>a){say('Büyüdüm!',`J’ai grandi ! Me voilà ${st[0]} (${st[1]}).`);return`<p class="up">Séance n°${S.sess} terminée : il passe au stade ${st[0]} (${st[1]}) !</p>`}
+  say('Büyüdüm!','J’ai encore grandi un peu !');return`<p class="up">Séance n°${S.sess} terminée : il a grandi !</p>`}
+function slim(){if(!(S.weight>0))return'';S.weight--;sig='';say('Spor yaptım!','J’ai fait du sport, je me sens plus léger !');
+  return`<p class="up">Grâce au quiz, il a perdu du poids${S.weight?' (encore un peu rond)':' : retour à la ligne !'}</p>`}
+function sport(){if(S.asleep)return say('Zzz…','Il dort ! Réveille-le d’abord.');const d=dueList(),rest=shuf(deck().filter(w=>!d.includes(w)));
+  const list=d.concat(rest).slice(0,5);if(!list.length)return openLesson();startSes(list,'Quiz sport')}
+function feed(msg){if(!S.hatched)return crack();if(S.asleep)return say('Zzz…','Il dort ! Réveille-le d’abord.');
+  const inv=S.bak.map((b,i)=>[b,i]).filter(([b])=>!b.e);if(!inv.length&&!msg)return ask('feed');
+  Q=null;SES=null;boardOff();setView('menu');const n=S.eatDay===new Date().toDateString()?S.eatN:0;
+  $('#zone').innerHTML=`<span class="tag">Besle · nourrir</span><h2 class="lt">Que lui donner ?</h2>${msg||''}
+  <div class="row"><button class="btn tq" data-act="feedq">Un repas : une question de vocabulaire</button></div>
+  <p class="lab">Tes baklavas · chacun le fait grossir un peu</p>
+  ${inv.length?`<div class="bakgrid">${inv.map(([b,i])=>`<button class="bakbtn" data-act="eat" data-i="${i}">${pixBak(i)}<span>${esc(bakName(b))}</span></button>`).join('')}</div>`:'<p class="note">Plus de baklava : gagne-en un toutes les 5 bonnes réponses.</p>'}
+  <div class="row"><button class="btn ghost" data-act="close">Fermer</button></div>`;fillPix()}
+function eatBak(i){const b=S.bak[i];if(!b||b.e||S.asleep)return;const t=new Date().toDateString();if(S.eatDay!==t){S.eatDay=t;S.eatN=0}
+  b.e=Date.now();S.eatN++;S.food=cl(S.food+30);S.joy=cl(S.joy+15);let msg;
+  S.weight=Math.min(5,(S.weight||0)+1);sig='';
+  if(S.eatN>2){say('Fazla tatlı yedim!','J’ai mangé trop de baklavas aujourd’hui !');petSpeak('Fazla tatlı yedim!')}
+  else{say('Çok lezzetli!',`Délicieux, ce ${bakName(b)} ! (je grossis un peu…)`);petSpeak('Çok lezzetli')}
+  msg=`<p class="up">Miam ! ${esc(bakName(b))} dégusté.</p><p class="warn">Il a pris un peu de poids : un quiz sport l’aidera à mincir.</p>`;
+  save();renderAll();feed(msg)}
+function unlockNext(){const wk=curWeek();if(wk>=LES.length)return;S.extra=(S.extra||0)+1;save();renderAll();
+  openLesson(wk);say('Yeni ders açıldı!',`Leçon ${wk+1} débloquée : ${LES[wk].t}.`)}
+function streak(){const d=new Date(),t=d.toDateString();if(S.lastDay===t)return;S.streak=S.lastDay===new Date(d-864e5).toDateString()?S.streak+1:1;S.lastDay=t}
+function effStreak(){const d=new Date(),y=new Date(d-864e5);return(S.lastDay===d.toDateString()||S.lastDay===y.toDateString())?S.streak:0}
+
+/* ---------- affichage ---------- */
+const HEART='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" fill="currentColor"/><path d="M1 1h1v1h-1z" fill="#fff" opacity=".7"/></svg>';
+const dirtyH=()=>S.hatched?(Date.now()-S.lastWash)/36e5:0,cleanPct=()=>Math.max(0,100-dirtyH()/48*100),smelly=()=>dirtyH()>=48;
+let WASH=0;
+function wash(){if(!S.hatched)return crack();if(S.asleep)return say('Zzz…','Il dort ! Réveille-le d’abord.');
+  S.lastWash=Date.now();S.joy=cl(S.joy+5);WASH=Date.now();save();say('Sabun ve su… Mis gibi!','Du savon et de l’eau… Tout propre, ça sent bon !');petSpeak('Mis gibi!');
+  sig='';renderPet(true);renderStats();renderCta();setTimeout(()=>{sig='';renderPet(true)},2700)}
+function memory(){const d=deck().length;return d?Math.round((d-dueList().length)/d*100):0}
+function renderStats(){const vals={food:S.food,clean:cleanPct(),joy:S.joy,energy:S.energy,mem:memory()};
+  for(const k in vals){const v=Math.round(vals[k]),n=Math.ceil(v/20),el=$('#st-'+k);el.classList.toggle('low',S.hatched&&n<=1);
+    el.querySelector('.seg').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');el.querySelector('.seg').setAttribute('aria-label',v+' %')}
+  const avg=(S.food+S.joy+S.energy)/3,hn=S.hatched?Math.max(0,Math.round(avg/20)):0;
+  $('#hearts').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=hn?'on':''}">${HEART}</span>`).join('');$('#hearts').setAttribute('aria-label',`Bonheur : ${hn} cœurs sur 5`);
+  const st=stageOf(),n=STAGES[st+1];
+  const WT=['','un peu rond','rondouillard','bien dodu','très dodu','énorme'][Math.min(5,S.weight||0)];
+  $('#sub').textContent=!S.hatched?'Un œuf mystérieux · touche-le trois fois':`${STAGES[st][0]} (${STAGES[st][1]})`+(WT?` · ${WT}`:'')+(n?` · encore ${plural(n[2]-S.sess,'séance')} avant ${n[0]}`:' · stade final');
+  const inv=S.bak.filter(b=>!b.e).length;$('#a-feed span').textContent=inv?`Nourrir (${inv})`:'Nourrir';
+  const sl=$('#a-sleep');sl.querySelector('span').textContent=S.asleep?'Réveiller':'Dormir';sl.querySelector('svg').innerHTML=S.asleep?ICON.sun:ICON.moon;sl.classList.toggle('hot',S.asleep);
+  $('#a-wash').classList.toggle('hot',smelly());
+  for(const x of['feed','wash','play','learn'])$('#a-'+x).disabled=S.asleep&&S.hatched}
+function renderFigs(){$('#fDeck').textContent=deck().length;$('#fMast').textContent=deck().filter(w=>S.cards[w.tr].b>=4).length;
+  $('#fDue').textContent=dueList().length;$('#fStreak').textContent=effStreak()+' j'}
+function renderProgress(){const st=stageOf(),c=STAGES[st],n=STAGES[st+1];
+  $('#stage').textContent=c[0];$('#stageFr').textContent=c[1];
+  if(st===0){$('#b-xp').style.width=(S.cracks/3*100)+'%';$('#xpTxt').textContent=`Touche l’œuf pour l’aider à éclore : ${S.cracks} / 3`}
+  else{$('#b-xp').style.width=(n?Math.min(100,(S.sess-c[2])/(n[2]-c[2])*100):100)+'%';
+    $('#xpTxt').textContent=n?`${plural(S.sess,'séance')} · il grandit à chaque séance. Stade ${n[0]} (${n[1]}) dans ${plural(n[2]-S.sess,'séance')}.`:`${plural(S.sess,'séance')} · stade final atteint, bravo !`}
+  renderFigs();
+  const r=5-S.ok%5,nb=S.bak.length;
+  const left=S.bak.filter(b=>!b.e).length;
+  $('#vitTxt').textContent=(nb?`${nb} baklava${nb>1?'s':''} gagné${nb>1?'s':''}, ${left} à lui donner. `:'Aucun baklava pour l’instant. ')+`Le prochain dans ${r} bonne${r>1?'s':''} réponse${r>1?'s':''}.`;
+  $('#vit').innerHTML=S.bak.map((b,i)=>`<li class="${b.e?'eaten':''}" title="${esc(bakName(b))}${b.e?' (mangé)':''}">${pixBak(i)}</li>`).reverse().join('');fillPix()}
+function renderBook(){const q=norm($('#find').value.trim()),wk=curWeek(),nx=nextLessonIn();
+  const html=LES.map((L,i)=>{const head=`S${i+1} · ${L.t}`;
+    if(i>=wk)return q?'':`<details class="les locked"><summary onclick="return false">${esc(head)}<span>${i===wk&&nx!==null?'dans '+dur(nx):'semaine '+(i+1)}</span></summary></details>`;
+    const ws=L.w.filter(w=>!q||norm(w.tr).includes(q)||norm(w.fr).includes(q));if(!ws.length)return'';
+    const m=L.w.filter(w=>S.cards[w.tr]&&S.cards[w.tr].b>=4).length;
+    return`<details class="les"${q||i===wk-1?' open':''}><summary>${esc(head)}<span>${m}/${L.w.length} maîtrisés</span></summary><ul>${ws.map(w=>{const c=S.cards[w.tr],lv=c?Math.min(3,c.b>>1):0;
+      return`<li>${spk(w.tr)}<span class="w"><b>${esc(w.tr)}</b><small>${esc(w.p)}</small></span><span>${esc(w.fr)}</span><span class="dots" aria-label="Maîtrise ${lv} sur 3">${[1,2,3].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</span></li>`}).join('')}</ul></details>`}).join('');
+  $('#book').innerHTML=html||'<p class="note">Aucun mot ne correspond.</p>'}
+function renderAll(){renderPet();renderStats();renderProgress();renderBook();renderCta()}
+/* ---------- UX : prochaine action, vues, onglets ---------- */
+let VIEW='idle';const small=()=>matchMedia('(max-width: 899px)').matches;
+function nextAction(){const wk=curWeek(),n=dueList().length;
+  if(!S.hatched)return['Toucher l’œuf',`${S.cracks} / 3 · il va bientôt éclore`,'poke'];
+  if(S.asleep)return['Réveiller Napoléon','Il dort et recharge son énergie','sleep'];
+  if(smelly())return['Le laver','Pas de bain depuis 2 jours : il sent mauvais !','wash'];
+  if(!S.lessons[wk-1])return[`Leçon de la semaine ${wk}`,`${LES[wk-1].t} · environ 5 minutes`,'learn'];
+  if(n)return[`Réviser ${plural(n,'mot')}`,'C’est le bon moment pour ne pas oublier','review'];
+  if(S.weight>0)return['Quiz sport','Il a pris du poids : 5 questions pour l’aider à mincir','sport'];
+  if(S.food<35)return['Le nourrir','Une bonne réponse = un repas','feed'];
+  const d=deck().length?Math.min(...deck().map(w=>S.cards[w.tr].due))-Date.now():0;
+  return['Petit quiz d’écoute',`Rien d’urgent · prochaine révision dans ${dur(d)}`,'play']}
+function renderCta(){const c=$('#cta'),[t,s]=nextAction();$('#ctaT').textContent=t;$('#ctaS').textContent=s;
+  const dl=dueList().length,dk=deck(),wk=curWeek();let big,lab;
+  if(!S.hatched){big=`${S.cracks}/3`;lab='coups sur l’œuf'}
+  else if(dl){big=String(dl).padStart(2,'0');lab=dl>1?'mots à réviser':'mot à réviser'}
+  else if(dk.length){const ms=Math.max(0,Math.min(...dk.map(w=>S.cards[w.tr].due))-Date.now()),m=Math.ceil(ms/6e4),hh=Math.floor(m/60);big=hh>=100?Math.round(hh/24)+'j':String(hh).padStart(2,'0')+':'+String(m%60).padStart(2,'0');lab='avant la révision'}
+  else{big='S'+wk;lab='leçon à découvrir'}
+  $('#bigN').textContent=big;$('#bigL').textContent=lab;
+  const st=stageOf(),c0=STAGES[st],n1=STAGES[st+1],pr=!S.hatched?S.cracks/3:n1?(S.sess-c0[2])/(n1[2]-c0[2]):1,on=Math.round(pr*20);
+  $('#bars').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('');
+  $('#barsL').textContent=!S.hatched?'Éclosion':n1?`Croissance vers ${n1[0]} (${n1[1]})`:'Croissance complète';
+  $('#chips').innerHTML=LES.map((L,i)=>i<wk?`<button class="chip${i===wk-1?' on':''}" data-act="lesson" data-l="${i}">S${i+1} · ${esc(L.t)}${S.lessons[i]?' ✓':''}</button>`:i===wk?`<button class="chip lock" data-act="unlock" aria-label="Débloquer la leçon ${i+1} : ${esc(L.t)}">+ S${i+1} · ${esc(L.t)}</button>`:'').join('');
+  const n=S.hatched?dueList().length:0,b=$('#badge');b.hidden=!n;b.textContent=n>9?'9+':n}
+function setView(v){VIEW=v;document.body.classList.toggle('focus',v!=='idle');renderCta();renderStats();
+  if(v!=='idle'&&small())window.scrollTo({top:0,behavior:'auto'})}
+const TABS=['jouer','progres','carnet'];
+function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'jouer';
+  TABS.forEach(x=>{$('#tab-'+x).classList.toggle('on',x===t);const a=document.querySelector(`[data-tab=${x}]`);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('hashchange',()=>{showTab();window.scrollTo(0,0)});
+
+function idle(){const m=mood(),wk=curWeek(),n=dueList().length;let l;
+  if(!S.hatched)l=['…','Touche l’œuf trois fois pour le faire éclore !'];
+  else if(m==='sleep')l=['Zzz…','L’empereur dort et recharge son énergie.'];
+  else if(smelly())l=['Pis kokuyorum!','Je sens mauvais… lave-moi !'];
+  else if(S.food<25)l=['İmparator acıktı!','L’empereur a faim ! (nourris-le)'];
+  else if(S.joy<25)l=['Sıkıldım…','Je m’ennuie… (joue avec moi)'];
+  else if(S.energy<25)l=['Uykum var.','J’ai sommeil.'];
+  else if(S.weight>0)l=['Biraz kilo aldım…','J’ai pris un peu de poids… on fait un quiz sport ?'];
+  else if(!S.lessons[wk-1])l=['Yeni ders var!',`Nouvelle leçon : ${LES[wk-1].t}. Appuie sur « Ders ».`];
+  else if(n)l=['Tekrar zamanı!',`C’est l’heure de réviser : ${plural(n,'mot')} t’attend${n>1?'ent':''}.`];
+  else{const a=(m==='happy'?IDLE.happy:IDLE.ok).slice();if(S.name)a.push([`Merhaba ${S.name}!`,`Bonjour ${S.name} !`]);l=pickA(a)}
+  say(...l)}
+function idleZone(){Q=null;SES=null;boardOff();setView('idle');
+  if(!S.hatched){$('#zone').innerHTML=`<h2>Un œuf mystère</h2><p>Touche l’œuf trois fois pour le faire éclore.</p>`;return}
+  if(!S.sess&&!S.lessons[0]){$('#zone').innerHTML=`<h2>Bienvenue !</h2><ol class="steps">
+  <li><b>Écoute</b> la leçon de la semaine : Napoléon l’écrit au tableau.</li>
+  <li><b>Réponds</b> au petit quiz qui suit.</li>
+  <li><b>Reviens</b> quand il réclame une révision : il grandit à chaque séance.</li></ol>
+  <p class="note">Le gros bouton jaune propose toujours la prochaine chose à faire.</p>`;return}
+  const wk=curWeek(),L=LES[wk-1],done=!!S.lessons[wk-1],d=dueList(),nx=nextLessonIn();
+  const nextDue=deck().length?Math.min(...deck().map(w=>S.cards[w.tr].due))-Date.now():null;
+  $('#zone').innerHTML=`<h2>Aujourd’hui</h2><div class="todo">
+  <div class="${done?'':'hot'}"><p><b>Leçon de la semaine ${wk}</b><br>${esc(L.t)}${done?' · faite':''}</p><button class="btn${done?' ghost':''}" data-act="lesson">${done?'Revoir':'Commencer'}</button></div>
+  ${S.weight>0?`<div class="hot"><p><b>Quiz sport</b><br>Il a pris du poids : un quiz pour l’aider à mincir</p><button class="btn" data-act="sport">Faire du sport</button></div>`:''}
+  ${done&&wk<LES.length?`<div><p><b>Prêt pour la suite ?</b><br>Leçon ${wk+1} : ${esc(LES[wk].t)}</p><button class="btn ghost" data-act="unlock">Débloquer</button></div>`:''}
+  <div class="${d.length?'hot':''}"><p><b>Révisions</b><br>${d.length?plural(d.length,'mot')+' à revoir maintenant':nextDue!==null?'Rien pour l’instant. Prochaine dans '+dur(nextDue):'Fais d’abord la leçon.'}</p><button class="btn tq" data-act="review" ${d.length?'':'disabled'}>Réviser</button></div></div>
+  <details class="more"><summary>Comment ça marche ?</summary><ul class="how"><li><b>Besle</b> (nourrir) et <b>Oyna</b> (jouer) : une question sur les mots déjà appris.</li><li><b>Uyu</b> (dormir) : il recharge son énergie.</li><li><b>Ders</b> : la leçon de la semaine.</li><li>Chaque leçon ou révision terminée est une séance : il grandit un peu.</li><li>Erreur : une taquinerie. Trois d’affilée : il perd la tête. Cinq bonnes réponses : un baklava.</li></ul>
+  <p class="note">${nx!==null?`Prochaine leçon dans ${dur(nx)}.`:'C’est la dernière leçon du programme débutant.'} Un mot bien répondu revient de plus en plus tard : 10 minutes, 1 jour, 3 jours, 1 semaine… Un mot raté revient vite.</p></details>`}
+
+/* ---------- leçons ---------- */
+function openLesson(i){if(S.asleep){say('Zzz…','Il dort ! Réveille-le avec « Uyan ».');return}
+  const wk=curWeek();if(i===undefined)i=wk-1;const L=LES[i],done=!!S.lessons[i];Q=null;SES=null;setView('lesson');
+  $('#zone').innerHTML=`<span class="tag">Ders · leçon</span><h2 class="lt">Semaine ${i+1} · ${esc(L.t)}</h2>
+  <div class="tip"><b>Le petit secret</b>${esc(L.tip)}</div>
+  <button class="btn tq" data-act="all" data-l="${i}">${SPK} Tout écouter</button>
+  <ul class="lw">${L.w.map(w=>`<li>${spk(w.tr)}<span><b>${esc(w.tr)}</b><small>${esc(w.p)}</small></span><span>${esc(w.fr)}</span></li>`).join('')}</ul>
+  <div class="row"><button class="btn" data-act="study" data-l="${i}">${done?'Refaire le quiz':'J’ai tout écouté : quiz !'}</button><button class="btn ghost" data-act="close">Fermer</button></div>
+  ${i===wk-1&&wk<LES.length?`<div class="ready"><p>Tu te sens prêt pour la suite ?</p><button class="btn tq" data-act="unlock">Débloquer la leçon ${wk+1} : ${esc(LES[wk].t)}</button></div>`:''}
+  ${wk>1?`<p class="note">Leçons déjà ouvertes :</p><div class="wks">${LES.slice(0,wk).map((x,j)=>`<button class="btn ghost" data-act="lesson" data-l="${j}">S${j+1}${S.lessons[j]?' ✓':''}</button>`).join('')}</div>`:''}`;
+  boardOn('lesson','DERS '+(i+1));boardWrite(L.t,'Semaine '+(i+1));
+  say('Yeni ders!',`Semaine ${i+1} : ${L.t}. Touche un mot : je l’écris au tableau.`)}
+function study(i){const L=LES[i],now=Date.now();let up='';L.w.forEach(w=>{if(!S.cards[w.tr])S.cards[w.tr]={b:0,due:now}});
+  if(!S.lessons[i]){S.lessons[i]=true;up=gain(15)}save();renderAll();startSes(shuf(L.w),`Quiz · semaine ${i+1}`,up)}
+function startSes(list,label,pre){if(!list.length)return idleZone();SES={list:list.slice(0,10),i:0,ok:0,label,pre:pre||''};boardOn('quiz',label.toUpperCase().slice(0,16));ask('rev',SES.list[0])}
+
+/* ---------- quiz ---------- */
+function ask(kind,forced){
+  if(S.asleep){say('Zzz…','Il dort ! Réveille-le avec « Uyan ».');return}
+  if(kind!=='rev')boardOff();setView('quiz');
+  const w=forced||pickCard();if(!w){openLesson();return}
+  const wk=curWeek(),pool=W.filter(x=>x.l<wk),fine=x=>x!==w&&x.fr!==w.fr&&x.tr!==w.tr;
+  let o=shuf(LES[w.l].w.filter(fine));if(o.length<3)o=o.concat(shuf(pool.filter(x=>x.l!==w.l&&fine(x))));if(o.length<3)o=o.concat(shuf(W.filter(x=>x.l!==w.l&&fine(x))));
+  const seen=new Set([w.fr,w.tr]),opts=[w];for(const x of o){if(opts.length>=4)break;if(seen.has(x.fr)||seen.has(x.tr))continue;seen.add(x.fr);seen.add(x.tr);opts.push(x)}
+  const mode=kind==='play'?'listen':kind==='rev'?['tr2fr','fr2tr','listen'][SES.i%3]:(Math.random()<.5?'tr2fr':'fr2tr');
+  Q={w,opts:shuf(opts),mode,kind,done:false,pick:-1};renderQ('');
+  if(BOARD.on)boardWrite(mode==='tr2fr'?w.tr:'?',mode==='fr2tr'?w.fr+' : en turc ?':mode==='listen'?'Écoute bien…':'Ça veut dire… ?');
+  if(mode!=='fr2tr')speak(w.tr)}
+function renderQ(fb){const{w,opts,mode,done,kind}=Q;
+  const tag=kind==='feed'?'Besle · nourrir':kind==='play'?'Oyna · jouer':`${esc(SES.label)} · ${SES.i+1}/${SES.list.length}`;
+  const head=mode==='tr2fr'?`<p class="ask">Que veut dire…</p><div class="qbig">${esc(w.tr)} ${spk(w.tr)}</div>`
+    :mode==='fr2tr'?`<p class="ask">Comment dit-on en turc… (écoute les propositions)</p><div class="qbig">« ${esc(w.fr)} »</div>`
+    :`<p class="ask">Écoute et choisis la traduction</p><div class="qbig"><button class="btn tq" data-act="speak" data-t="${esc(w.tr)}">${SPK} Réécouter</button></div>`;
+  const o=opts.map((x,i)=>{const c=done?(x===w?'right':i===Q.pick?'wrong':''):'',b=`<button class="opt ${c}" data-act="opt" data-i="${i}" ${done?'disabled':''}>${esc(mode==='fr2tr'?x.tr:x.fr)}</button>`;
+    return`<div class="optrow">${b}${mode==='fr2tr'||done?spk(x.tr):''}</div>`}).join('');
+  $('#zone').innerHTML=`<span class="tag">${tag}</span>${SES&&SES.i===0&&!done?SES.pre:''}${head}<div class="opts">${o}</div>${fb}${done?'':'<p class="kbd">Astuce : touches 1 à 4 pour répondre.</p>'}`;fillPix();
+  if(done){const f=$('#zone .fb'),nb=$('#zone .fb .btn');if(f&&small())f.scrollIntoView({block:'nearest'});if(nb)nb.focus({preventScroll:true})}}
+function answer(i){if(!Q||Q.done)return;Q.done=true;Q.pick=i;const w=Q.w,ok=Q.opts[i]===w;S.tot++;let ins=null,gift='';
+  grade(w,ok);
+  if(ok){S.ok++;S.run=0;if(Q.kind==='feed')S.food=cl(S.food+22);else if(Q.kind==='play'){S.joy=cl(S.joy+22);S.energy=cl(S.energy-6)}else{S.food=cl(S.food+10);S.joy=cl(S.joy+10)}streak();
+    say(...(Q.kind==='feed'?['Afiyet olsun!','Bon appétit ! (il se régale)']:pickA([['Aferin!','Bravo !'],['Harika!','Génial !'],['Süper!','Super !']])))}
+  else{S.run=(S.run||0)+1;if(Q.kind==='feed')S.food=cl(S.food+5);ins=insult();say(ins[0],ins[1]);petSpeak(ins[0]);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+  if(BOARD.on)boardWrite(w.tr,w.fr);
+  const up=gain(ok?10:2);
+  if(ok&&S.ok%5===0){newBak();const i2=S.bak.length-1,b=S.bak[i2];say('Sana bir baklava!','Un baklava pour toi ! Afiyet olsun !');
+    gift=`<div class="gift">${pixBak(i2)}<div><p class="up">Cadeau : baklava n°${i2+1} !</p><p class="bn">${esc(bakName(b))}</p><p class="pron">${esc(bakFr(b))}</p></div></div>`}
+  const off=!ok&&S.run>=3;if(off)S.run=0;
+  let btns;
+  if(SES){SES.ok+=ok?1:0;const last=SES.i>=SES.list.length-1;
+    btns=last?`<p class="up">Fini : ${SES.ok} / ${SES.list.length} bonnes réponses.</p>${growUp()}${slim()}<div class="row"><button class="btn" data-act="close">Terminer</button></div>`
+      :`<div class="row"><button class="btn" data-act="sesnext">Suivant (${SES.i+2}/${SES.list.length})</button><button class="btn ghost" data-act="close">Arrêter</button></div>`}
+  else btns=`<div class="row"><button class="btn" data-act="again">Encore une</button><button class="btn ghost" data-act="close">Fermer</button></div>`;
+  const c=S.cards[w.tr],when=c&&c.due>Date.now()?`<p class="pron">On reverra ce mot dans ${dur(c.due-Date.now())}.</p>`:'';
+  save();
+  renderQ(`<div class="fb ${ok?'ok':'no'}">${ins?`<p class="ins"><b>« ${esc(ins[0])} »</b> ${esc(ins[1])}</p>`:''}<p><b>${ok?'Bonne réponse !':'La bonne réponse :'}</b> ${esc(w.tr)} = ${esc(w.fr)} ${spk(w.tr)}</p><p class="pron">Prononciation : ${esc(w.p)}</p>${when}${up}${gift}${btns}</div>`);
+  renderAll();if(off)decap()}
+function toggleSleep(){decay();S.asleep=!S.asleep;
+  if(S.asleep){say('İyi geceler!','Bonne nuit ! Son énergie remonte pendant qu’il dort.');idleZone()}else say('Günaydın!','Bonjour ! (le matin)');save();renderAll()}
+function crack(){S.cracks=Math.min(3,(S.cracks||0)+1);
+  if(S.cracks>=3){S.hatched=true;S.start=Date.now();S.last=Date.now();say('Merhaba dünya!','Bonjour le monde ! Un petit empereur est né.');idleZone()}
+  else say(...(S.cracks===1?['Tık!','Toc ! L’œuf a bougé.']:['Çatır çatır…','Il craque ! Encore un coup.']));
+  save();renderPet(true);renderAll()}
+function poke(){if(!S.hatched)return crack();if(busy)return;if(S.asleep)return say('Zzz…','Chut, l’empereur dort.');
+  S.joy=cl(S.joy+1);save();renderStats();say(...pickA([['Hı?','Hein ?'],['Gıdıklanıyorum!','Ça chatouille !'],['Ben imparatorum!','Je suis l’empereur !']]))}
+let armed=0;
+function reset(b){if(!armed){armed=1;b.textContent='Toucher encore pour tout effacer';setTimeout(()=>{armed=0;b.textContent='Recommencer à zéro'},4000);return}
+  armed=0;b.textContent='Recommencer à zéro';S=Object.assign(def(),{name:S.name});save();renderPet(true);renderAll();idleZone();idle()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(!S.hatched&&['feed','play','sleep','learn','poke'].includes(a))return crack();
+  if(a==='cta'){const x=nextAction()[2];if(x==='review')return startSes(dueList(),'Révisions');if(x==='learn')return openLesson();if(x==='sleep')return toggleSleep();if(x==='poke')return poke();if(x==='sport')return sport();if(x==='wash')return wash();if(x==='feed')return feed();return ask(x)}
+  if(a==='mute'){S.mute=!S.mute;save();renderMute();if(S.mute){aq=[];try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}else petSpeak('Merhaba');return}
+  if(a==='feed')return feed();if(a==='feedq')return ask('feed');if(a==='eat')return eatBak(+b.dataset.i);if(a==='unlock')return unlockNext();if(a==='sport')return sport();if(a==='wash')return wash();
+  if(a==='poke')poke();else if(a==='play')ask(a);else if(a==='sleep')toggleSleep();
+  else if(a==='learn')openLesson();else if(a==='lesson')openLesson(b.dataset.l===undefined?undefined:+b.dataset.l);
+  else if(a==='study')study(+b.dataset.l);else if(a==='review')startSes(dueList(),'Révisions');
+  else if(a==='sesnext'){SES.i++;ask('rev',SES.list[SES.i])}
+  else if(a==='opt')answer(+b.dataset.i);else if(a==='again')ask(Q?Q.kind:'feed');else if(a==='close'){idleZone();idle()}
+  else if(a==='speak')speak(b.dataset.t);else if(a==='all'){speakList(LES[+b.dataset.l].w.map(w=>w.tr))}
+  else if(a==='reset')reset(b)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(Q&&!Q.done&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(i<Q.opts.length){e.preventDefault();answer(i)}}});
+$('#pet').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();S.hatched?poke():crack()}});
+const nm=$('#nm');nm.value=S.name;
+nm.addEventListener('input',()=>{S.name=nm.value.trim().slice(0,24);save()});
+nm.addEventListener('change',()=>{if(S.name&&S.hatched)say(`Merhaba ${S.name}!`,`Bonjour ${S.name} !`)});
+$('#find').addEventListener('input',renderBook);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){decay();save();renderAll();if(!Q)idleZone()}});
+let tick=0;
+setInterval(()=>{decay();if(S.asleep)S.energy=cl(S.energy+1.5);save();renderPet();renderStats();if(++tick%6===0)renderFigs();if(Date.now()-lastSay>25000)idle()},5000);
+for(const k of['feed','wash','play','learn'])document.querySelector('#a-'+k+' svg').innerHTML=ICON[k];
+showTab();decay();save();renderPet(true);renderAll();renderMute();idleZone();idle();
+}
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

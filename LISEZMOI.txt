@@ -1,0 +1,19 @@
+TamamGotchi - mise en ligne gratuite (5 minutes)
+
+1. Décompresse ce fichier : tu obtiens un dossier "tamamgotchi".
+2. Sur un ordinateur, va sur https://app.netlify.com/drop
+3. Glisse le dossier "tamamgotchi" entier dans la zone de dépôt.
+4. Netlify te donne une adresse en .netlify.app : c'est ton appli en ligne.
+   Crée un compte gratuit (ou "Claim") pour la garder et choisir un nom,
+   par exemple tamamgotchi.netlify.app.
+
+Sur le téléphone de ton conjoint :
+- iPhone : ouvre l'adresse dans Safari > bouton Partager > "Sur l'écran d'accueil".
+- Android : ouvre l'adresse dans Chrome > menu > "Installer l'application".
+L'appli s'ouvre alors en plein écran, comme une vraie appli, et marche hors connexion.
+
+Mettre à jour plus tard : sur le tableau de bord Netlify de ton site,
+onglet "Deploys", glisse le nouveau dossier dans la zone prévue.
+
+Attention : la progression est enregistrée dans le navigateur, par adresse.
+Une partie commencée sur le lien claude.ai ne se retrouve pas sur la nouvelle adresse.
