@@ -132,6 +132,11 @@ details.les summary span{font:15px var(--rd);color:var(--mute);white-space:nowra
 .slash{opacity:0;animation:fade .5s steps(3) forwards}@keyframes fade{30%,60%{opacity:1}100%{opacity:0}}
 .pop{opacity:0;animation:pop 2.8s steps(1) forwards}@keyframes pop{8%,38%{opacity:1}40%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.bob,.wob,.zz,.blink,.slash,.pop,.body-sh,.arm.writing{animation:none}.head-fly{animation:none;transform:translateY(-8px) rotate(-25deg)}}
+.vegs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.veg{display:grid;justify-items:center;gap:2px;padding:8px 4px;background:var(--panel2);border:3px solid var(--line);color:var(--ink);cursor:pointer;min-height:96px}
+.veg svg{width:34px;height:34px;margin-bottom:4px}.veg b{font:17px/1.1 var(--px)}.veg small{font-size:14px;color:var(--mute)}
+.veg:hover{border-color:var(--mint)}.veg:active{transform:translateY(2px)}
+@media(max-width:440px){.vegs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bakgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .bakbtn{display:grid;gap:6px;padding:8px;background:var(--panel2);border:3px solid var(--line);color:var(--ink);font:16px/1.2 var(--px);text-align:left;cursor:pointer}
 .bakbtn:hover{border-color:var(--gold)}.bakbtn:active{transform:translateY(2px)}
@@ -427,7 +432,7 @@ const norm=t=>t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').repl
 const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
 const dur=ms=>{const m=Math.max(1,Math.round(ms/6e4));if(m<60)return plural(m,'minute');const h=Math.round(m/60);if(h<24)return plural(h,'heure');return plural(Math.round(h/24),'jour')};
 const KEY='tamamgotchi-v1';
-const def=()=>({food:80,joy:80,energy:80,xp:0,asleep:false,last:Date.now(),streak:0,lastDay:'',name:'',ok:0,tot:0,bak:[],hatched:false,cracks:0,start:0,cards:{},lessons:{},run:0,sess:0,weight:0,eatDay:'',eatN:0,extra:0,lastWash:Date.now(),mute:false});
+const def=()=>({food:80,joy:80,energy:80,xp:0,asleep:false,last:Date.now(),streak:0,lastDay:'',name:'',ok:0,tot:0,bak:[],hatched:false,cracks:0,start:0,cards:{},lessons:{},run:0,sess:0,weight:0,eatDay:'',eatN:0,extra:0,lastWash:Date.now(),mute:false,bakDay:''});
 let S;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.hatched===undefined&&o.xp>=30)o.hatched=true;S=Object.assign(def(),o)}catch(e){S=def()}
 if(S.hatched&&!S.start)S.start=Date.now();
 if(!S.lastWash)S.lastWash=Date.now();
@@ -596,13 +601,23 @@ function slim(){if(!(S.weight>0))return'';S.weight--;sig='';say('Spor yaptım!',
   return`<p class="up">Grâce au quiz, il a perdu du poids${S.weight?' (encore un peu rond)':' : retour à la ligne !'}</p>`}
 function sport(){if(S.asleep)return say('Zzz…','Il dort ! Réveille-le d’abord.');const d=dueList(),rest=shuf(deck().filter(w=>!d.includes(w)));
   const list=d.concat(rest).slice(0,5);if(!list.length)return openLesson();startSes(list,'Quiz sport')}
+const HEALTHY=[['havuç','carotte','<path d="M6 1h1v1h1v-1h1v1h-1v1h-1v1h-1v-1h-1v-1h1z" fill="#4fb36a"/><path d="M5 3h2v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1v-1h1z" fill="#ff8a3d"/><path d="M4 5h1v1h-1z" fill="#c95f1a"/>'],
+ ['elma','pomme','<path d="M2 3h2v1h2v-1h2v1h1v3h-1v1h-1v1h-4v-1h-1v-1h-1v-3h1z" fill="#e6414f"/><path d="M5 1h1v2h-1z" fill="#6b4220"/><path d="M6 1h2v1h-2z" fill="#4fb36a"/><path d="M3 4h1v1h-1z" fill="#fff"/>'],
+ ['salatalık','concombre','<path d="M2 6h1v-1h1v-1h1v-1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v1h-2v-1h-1z" fill="#3f9a5a"/><path d="M4 5h1v1h-1zM6 3h1v1h-1zM3 7h1v1h-1z" fill="#a8e6a0"/>'],
+ ['brokoli','brocoli','<path d="M2 2h2v-1h2v1h2v1h1v2h-1v1h-6v-1h-1v-2h1z" fill="#3f9a5a"/><path d="M3 2h1v1h-1zM6 2h1v1h-1zM4 4h1v1h-1z" fill="#6fd17a"/><path d="M4 6h2v3h-2z" fill="#9fd88a"/>'],
+ ['çilek','fraise','<path d="M2 3h6v1h1v2h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h1z" fill="#ff4d6d"/><path d="M3 2h4v1h-4zM4 1h2v1h-2z" fill="#4fb36a"/><path d="M3 4h1v1h-1zM6 4h1v1h-1zM4 6h1v1h-1zM5 5h1v1h-1z" fill="#ffe08a"/>']];
+function eatHealthy(i){const h=HEALTHY[i];if(!h||S.asleep)return;S.food=cl(S.food+18);S.joy=cl(S.joy+4);save();
+  say('Çok sağlıklı!',`${h[0]} (${h[1]}) : très sain, et il ne grossit pas !`);speak(h[0]);renderAll();
+  feed(`<p class="up">Miam ! ${esc(h[0])} · ${esc(h[1])}. Aucun gramme en plus.</p>`)}
 function feed(msg){if(!S.hatched)return crack();if(S.asleep)return say('Zzz…','Il dort ! Réveille-le d’abord.');
-  const inv=S.bak.map((b,i)=>[b,i]).filter(([b])=>!b.e);if(!inv.length&&!msg)return ask('feed');
+  const inv=S.bak.map((b,i)=>[b,i]).filter(([b])=>!b.e);
   Q=null;SES=null;boardOff();setView('menu');const n=S.eatDay===new Date().toDateString()?S.eatN:0;
   $('#zone').innerHTML=`<span class="tag">Besle · nourrir</span><h2 class="lt">Que lui donner ?</h2>${msg||''}
+  <p class="lab">Réserve saine · ne fait pas grossir</p>
+  <div class="vegs">${HEALTHY.map((h,i)=>`<button class="veg" data-act="veg" data-i="${i}"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${h[2]}</svg><b>${esc(h[0])}</b><small>${esc(h[1])}</small></button>`).join('')}</div>
   <div class="row"><button class="btn tq" data-act="feedq">Un repas : une question de vocabulaire</button></div>
   <p class="lab">Tes baklavas · chacun le fait grossir un peu</p>
-  ${inv.length?`<div class="bakgrid">${inv.map(([b,i])=>`<button class="bakbtn" data-act="eat" data-i="${i}">${pixBak(i)}<span>${esc(bakName(b))}</span></button>`).join('')}</div>`:'<p class="note">Plus de baklava : gagne-en un toutes les 5 bonnes réponses.</p>'}
+  ${inv.length?`<div class="bakgrid">${inv.map(([b,i])=>`<button class="bakbtn" data-act="eat" data-i="${i}">${pixBak(i)}<span>${esc(bakName(b))}</span></button>`).join('')}</div>`:'<p class="note">Plus de baklava : il en gagne un toutes les 10 bonnes réponses, 1 par jour maximum.</p>'}
   <div class="row"><button class="btn ghost" data-act="close">Fermer</button></div>`;fillPix()}
 function eatBak(i){const b=S.bak[i];if(!b||b.e||S.asleep)return;const t=new Date().toDateString();if(S.eatDay!==t){S.eatDay=t;S.eatN=0}
   b.e=Date.now();S.eatN++;S.food=cl(S.food+30);S.joy=cl(S.joy+15);let msg;
@@ -644,9 +659,9 @@ function renderProgress(){const st=stageOf(),c=STAGES[st],n=STAGES[st+1];
   else{$('#b-xp').style.width=(n?Math.min(100,(S.sess-c[2])/(n[2]-c[2])*100):100)+'%';
     $('#xpTxt').textContent=n?`${plural(S.sess,'séance')} · il grandit à chaque séance. Stade ${n[0]} (${n[1]}) dans ${plural(n[2]-S.sess,'séance')}.`:`${plural(S.sess,'séance')} · stade final atteint, bravo !`}
   renderFigs();
-  const r=5-S.ok%5,nb=S.bak.length;
+  const r=10-S.ok%10,nb=S.bak.length,bakToday=S.bakDay===new Date().toDateString();
   const left=S.bak.filter(b=>!b.e).length;
-  $('#vitTxt').textContent=(nb?`${nb} baklava${nb>1?'s':''} gagné${nb>1?'s':''}, ${left} à lui donner. `:'Aucun baklava pour l’instant. ')+`Le prochain dans ${r} bonne${r>1?'s':''} réponse${r>1?'s':''}.`;
+  $('#vitTxt').textContent=(nb?`${nb} baklava${nb>1?'s':''} gagné${nb>1?'s':''}, ${left} à lui donner. `:'Aucun baklava pour l’instant. ')+(bakToday?'Prochain baklava demain (1 par jour maximum).':`Le prochain dans ${r} bonne${r>1?'s':''} réponse${r>1?'s':''} (1 par jour maximum).`);
   $('#vit').innerHTML=S.bak.map((b,i)=>`<li class="${b.e?'eaten':''}" title="${esc(bakName(b))}${b.e?' (mangé)':''}">${pixBak(i)}</li>`).reverse().join('');fillPix()}
 function renderBook(){const q=norm($('#find').value.trim()),wk=curWeek(),nx=nextLessonIn();
   const html=LES.map((L,i)=>{const head=`S${i+1} · ${L.t}`;
@@ -715,7 +730,7 @@ function idleZone(){Q=null;SES=null;boardOff();setView('idle');
   ${S.weight>0?`<div class="hot"><p><b>Quiz sport</b><br>Il a pris du poids : un quiz pour l’aider à mincir</p><button class="btn" data-act="sport">Faire du sport</button></div>`:''}
   ${done&&wk<LES.length?`<div><p><b>Prêt pour la suite ?</b><br>Leçon ${wk+1} : ${esc(LES[wk].t)}</p><button class="btn ghost" data-act="unlock">Débloquer</button></div>`:''}
   <div class="${d.length?'hot':''}"><p><b>Révisions</b><br>${d.length?plural(d.length,'mot')+' à revoir maintenant':nextDue!==null?'Rien pour l’instant. Prochaine dans '+dur(nextDue):'Fais d’abord la leçon.'}</p><button class="btn tq" data-act="review" ${d.length?'':'disabled'}>Réviser</button></div></div>
-  <details class="more"><summary>Comment ça marche ?</summary><ul class="how"><li><b>Besle</b> (nourrir) et <b>Oyna</b> (jouer) : une question sur les mots déjà appris.</li><li><b>Uyu</b> (dormir) : il recharge son énergie.</li><li><b>Ders</b> : la leçon de la semaine.</li><li>Chaque leçon ou révision terminée est une séance : il grandit un peu.</li><li>Erreur : une taquinerie. Trois d’affilée : il perd la tête. Cinq bonnes réponses : un baklava.</li></ul>
+  <details class="more"><summary>Comment ça marche ?</summary><ul class="how"><li><b>Besle</b> (nourrir) et <b>Oyna</b> (jouer) : une question sur les mots déjà appris.</li><li><b>Uyu</b> (dormir) : il recharge son énergie.</li><li><b>Ders</b> : la leçon de la semaine.</li><li>Chaque leçon ou révision terminée est une séance : il grandit un peu.</li><li>Erreur : une taquinerie. Trois d’affilée : il perd la tête. Dix bonnes réponses : un baklava (1 par jour maximum).</li></ul>
   <p class="note">${nx!==null?`Prochaine leçon dans ${dur(nx)}.`:'C’est la dernière leçon du programme débutant.'} Un mot bien répondu revient de plus en plus tard : 10 minutes, 1 jour, 3 jours, 1 semaine… Un mot raté revient vite.</p></details>`}
 
 /* ---------- leçons ---------- */
@@ -762,7 +777,7 @@ function answer(i){if(!Q||Q.done)return;Q.done=true;Q.pick=i;const w=Q.w,ok=Q.op
   else{S.run=(S.run||0)+1;if(Q.kind==='feed')S.food=cl(S.food+5);ins=insult();say(ins[0],ins[1]);petSpeak(ins[0]);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
   if(BOARD.on)boardWrite(w.tr,w.fr);
   const up=gain(ok?10:2);
-  if(ok&&S.ok%5===0){newBak();const i2=S.bak.length-1,b=S.bak[i2];say('Sana bir baklava!','Un baklava pour toi ! Afiyet olsun !');
+  if(ok&&S.ok%10===0&&S.bakDay!==new Date().toDateString()){S.bakDay=new Date().toDateString();newBak();const i2=S.bak.length-1,b=S.bak[i2];say('Sana bir baklava!','Un baklava pour toi ! Afiyet olsun !');
     gift=`<div class="gift">${pixBak(i2)}<div><p class="up">Cadeau : baklava n°${i2+1} !</p><p class="bn">${esc(bakName(b))}</p><p class="pron">${esc(bakFr(b))}</p></div></div>`}
   const off=!ok&&S.run>=3;if(off)S.run=0;
   let btns;
@@ -790,7 +805,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(!S.hatched&&['feed','play','sleep','learn','poke'].includes(a))return crack();
   if(a==='cta'){const x=nextAction()[2];if(x==='review')return startSes(dueList(),'Révisions');if(x==='learn')return openLesson();if(x==='sleep')return toggleSleep();if(x==='poke')return poke();if(x==='sport')return sport();if(x==='wash')return wash();if(x==='feed')return feed();return ask(x)}
   if(a==='mute'){S.mute=!S.mute;save();renderMute();if(S.mute){aq=[];try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}else petSpeak('Merhaba');return}
-  if(a==='feed')return feed();if(a==='feedq')return ask('feed');if(a==='eat')return eatBak(+b.dataset.i);if(a==='unlock')return unlockNext();if(a==='sport')return sport();if(a==='wash')return wash();
+  if(a==='feed')return feed();if(a==='feedq')return ask('feed');if(a==='eat')return eatBak(+b.dataset.i);if(a==='veg')return eatHealthy(+b.dataset.i);if(a==='unlock')return unlockNext();if(a==='sport')return sport();if(a==='wash')return wash();
   if(a==='poke')poke();else if(a==='play')ask(a);else if(a==='sleep')toggleSleep();
   else if(a==='learn')openLesson();else if(a==='lesson')openLesson(b.dataset.l===undefined?undefined:+b.dataset.l);
   else if(a==='study')study(+b.dataset.l);else if(a==='review')startSes(dueList(),'Révisions');
